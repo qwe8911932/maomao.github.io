@@ -1,0 +1,839 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>营销活动管控-功能说明</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background:#f0f2f5; }
+.top-bar { height:48px; background:#fff; border-bottom:1px solid #e0e5ee; display:flex; align-items:center; padding:0 20px; flex-shrink:0; z-index:100; }
+.top-bar h1 { font-size:15px; font-weight:700; color:#1a1a2e; }
+.main-wrap { display:flex; height:calc(100vh - 48px); }
+/* 左侧：原型预览 */
+.left-pane { width:420px; min-width:420px; border-right:1px solid #e0e5ee; background:#f5f7fa; display:flex; flex-direction:column; }
+.proto-tabs { display:flex; border-bottom:1px solid #e0e5ee; background:#fff; flex-shrink:0; }
+.proto-tab { flex:1; padding:10px 0; text-align:center; font-size:13px; color:#86909c; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; }
+.proto-tab.active { color:#165dff; border-bottom-color:#165dff; font-weight:600; }
+.proto-frame-wrap { flex:1; overflow-y:auto; display:flex; justify-content:center; padding:16px 0; }
+.proto-frame-wrap iframe { width:390px; min-height:844px; border:1px solid #e0e5ee; border-radius:12px; background:#fff; }
+/* 右侧：功能说明 */
+.right-pane { flex:1; overflow-y:auto; background:#fff; }
+.spec-content { max-width:760px; margin:0 auto; padding:24px 32px 80px; }
+.spec-content h2 { font-size:18px; font-weight:700; color:#1a1a2e; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #165dff; }
+.spec-content h3 { font-size:15px; font-weight:600; color:#1a1a2e; margin:24px 0 8px; }
+.spec-content h4 { font-size:13px; font-weight:600; color:#5a5a72; margin:16px 0 6px; }
+.spec-content h5 { font-size:12px; font-weight:600; color:#7a7a8e; margin:10px 0 4px 16px; }
+.spec-content p, .spec-content li { font-size:13px; color:#4e5969; line-height:1.8; }
+.spec-content ul { padding-left:18px; }
+.spec-content li { margin-bottom:2px; }
+.spec-content .badge { display:inline-block; padding:1px 8px; border-radius:4px; font-size:11px; font-weight:500; margin:0 2px; }
+.badge-btn { background:#e8f0ff; color:#165dff; }
+.badge-modal { background:#f0ecff; color:#7b61ff; }
+.badge-nav { background:#fff3e8; color:#f77234; }
+.badge-toggle { background:#e8f8ee; color:#0e6b4f; }
+.spec-content table { width:100%; border-collapse:collapse; margin:8px 0 16px; font-size:12px; }
+.spec-content th { background:#f8faff; color:#86909c; font-weight:600; text-align:left; padding:8px 10px; border:1px solid #eef0f4; }
+.spec-content td { padding:7px 10px; border:1px solid #eef0f4; color:#4e5969; vertical-align:top; }
+.spec-content td:first-child { white-space:nowrap; font-weight:500; color:#1a1a2e; }
+[contenteditable]:focus { outline:2px solid #165dff33; border-radius:4px; }
+[contenteditable]:hover { background:#f8faff; border-radius:4px; }
+.page-divider { height:1px; background:linear-gradient(90deg,#165dff,transparent); margin:32px 0; }
+.section-card { background:#f8faff; border:1px solid #eef0f4; border-radius:8px; padding:14px 16px; margin:8px 0 16px; }
+.hint { color:#c1c9d5; font-size:11px; font-style:italic; }
+@keyframes headingGlow { 0%{background:#e8f0ff;box-shadow:0 0 0 3px #165dff33} 100%{background:transparent;box-shadow:none} }
+.heading-highlight { animation: headingGlow 1.8s ease-out; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>营销攻坚管控 — 功能说明</h1>
+</div>
+
+<div class="main-wrap">
+  <!-- 左侧：原型预览 -->
+  <div class="left-pane">
+    <div class="proto-tabs">
+      <div class="proto-tab active" onclick="switchProto('1-1_活动管理员_活动列表.html',this)">活动管理</div>
+      <div class="proto-tab" onclick="switchProto('1-3_活动管理员_活动工作台.html',this)">活动工作台</div>
+      <div class="proto-tab" onclick="switchProto('2_活动成员_活动工作台.html',this)">营销员端</div>
+      <div class="proto-tab" onclick="switchProto('1-2_活动管理员_创建活动.html',this)">创建活动</div>
+    </div>
+    <div class="proto-frame-wrap">
+      <iframe id="protoFrame" src="1-1_活动管理员_活动列表.html"></iframe>
+    </div>
+  </div>
+
+  <!-- 右侧：功能说明（可编辑） -->
+  <div class="right-pane">
+    <div class="spec-content" contenteditable="true">
+
+<!-- ==================== 管理员端 ==================== -->
+<h2 id="sec-admin">一、管理员端</h2>
+
+<h3 id="sec-admin-list">1、活动列表视图（独立页面：1-1_活动管理员_活动列表.html）</h3>
+
+<h4>1-1、页面头部</h4>
+<table>
+  <tbody><tr><th>元素</th><th>交互/逻辑</th></tr>
+  <tr><td>用户名</td><td>显示当前登录管理员姓名；点击「切换角色」可切换门店工作台角色（如有多个角色）。</td></tr>
+  <tr><td>正在查看</td><td>显示当前查看的区域及活动数量，如"长沙芙蓉区 · 3个活动"，点击弹出活动选择列表弹窗。</td></tr>
+  <tr><td>今日复盘任务</td><td>展示当日复盘三个状态的计数：已完成 / 待复盘 / 未开始</td></tr>
+</tbody></table>
+
+<h4>1-2、状态筛选标签</h4>
+<table>
+  <tbody><tr><th>选项</th><th>逻辑</th></tr>
+  <tr><td>全部 / 进行中 / 准备中 / 已结束</td><td>切换后只展示对应状态的卡片，标签旁显示各状态数量</td></tr>
+</tbody></table>
+
+<h4>1-3、进行中卡片</h4>
+<div class="section-card">
+<p><span class="badge badge-btn">可点击区域</span> 点击卡片上半部分（活动基础信息区）进入该活动的「活动工作台」视图</p>
+<ul>
+  <li>活动名称 + 进行中状态标签 + 活动已进行的天数</li>
+  <li>活动开展时间区间 / 活动地点 / 团队人数和小组数</li>
+  <li>新装订单目标进度条 + 存量订单目标进度条</li>
+</ul>
+<p><strong>快捷操作区：</strong></p>
+<ul>
+  <li>早集合/午复盘/晚复盘 — 三栏展示当日三段复盘状态和计划时间，点击可快速跳转复盘操作</li>
+  <li><span class="badge badge-btn">主动点评</span> — 打开主动点评弹窗，输入点评内容后提交</li>
+  <li><span class="badge badge-btn">查看当前复盘</span> — 打开复盘报告弹窗</li>
+  <li><span class="badge badge-nav">活动工作台</span> — 跳转到该活动的「活动工作台」视图，加载对应数据</li>
+</ul>
+</div>
+
+<h4>1-4、准备中卡片</h4>
+<ul>
+  <li>展示活动名称、状态标签、时间、地点、配置完成度</li>
+  <li><span class="badge badge-btn">继续配置</span> — 跳转到继续编辑页面（内容同创建活动页）继续编辑，加载已编辑的信息。</li>
+</ul>
+
+<h4>1-5、已结束卡片</h4>
+<ul>
+  <li>展示活动名称、时间、地点、团队、评分进度条、订单目标完成情况</li>
+  <li>早/午/晚复盘完成天数统计</li>
+  <li><span class="badge badge-btn">查看完整复盘报告</span> — 打开复盘报告弹窗</li>
+</ul>
+
+<h4>1-6、悬浮按钮</h4>
+<p><span class="badge badge-btn">+</span> 仅在活动列表视图显示，点击跳转到创建活动页面</p>
+
+<div class="page-divider"></div>
+
+<h3 id="sec-admin-workbench">2、活动工作台视图</h3>
+
+<h4>2-1、页面头部</h4>
+<table>
+  <tbody><tr><th>元素</th><th>交互/逻辑</th></tr>
+  <tr><td>活动名称</td><td>显示当前工作台绑定的活动名称</td></tr>
+  <tr><td>状态标签</td><td>动态显示活动状态（进行中/准备中/已结束）</td></tr>
+  <tr><td>活动列表按钮</td><td>点击跳转到「活动列表」独立页面</td></tr>
+  <tr><td>活动概要</td><td>三栏展示：活动开展时间区间 / 天数进度 / 人数和小组数</td></tr>
+</tbody></table>
+
+<h4>2-2、核心指标区</h4>
+<table>
+  <tbody>
+  <tr><th>类别</th><th>指标</th><th>说明</th></tr>
+  <tr><td rowspan="4">动作指标</td><td>商机采集</td><td>该活动内，所有成员通过"商机采集"录入信息的客户数量</td></tr>
+  <tr><td>上门预约</td><td>该活动内，在进行商机采集后，已设置上门预约的客户数量</td></tr>
+  <tr><td>外呼</td><td>该活动内，通过外呼上报登记了外呼次数的数量总计</td></tr>
+  <tr><td>企微吸粉</td><td>活动时间内，活动参与成员企微加客户好友的数量总计</td></tr>
+  <tr><td rowspan="2">结果指标</td><td>新装订单</td><td>通过回填的业务号码和成员手动上报的号码，成功匹配零售通业务类型为新装类的订单数量</td></tr>
+  <tr><td>存量订单</td><td>通过回填的业务号码和成员手动上报的号码，成功匹配零售通业务类型为存量类的订单数量</td></tr>
+  </tbody>
+</table>
+<p>各指标显示当前值/目标值+进度条。结果指标额外显示<strong>系统识别/手工申报/去重</strong>明细，统计方式如下：</p>
+<ul>
+  <li><strong>系统识别</strong>：用活动客户回填的业务号码和零售通数据匹配出的有效业务数量</li>
+  <li><strong>手工申报</strong>：成员使用业务上报功能上传的业务数量</li>
+  <li><strong>去重</strong>：去掉活动客户回填和手动业务上报重复的号码数量，以及手动上报成功匹配到号码的数量</li>
+</ul>
+
+<h4>2-3、标签页</h4>
+<table>
+  <tbody><tr><th>Tab</th><th>说明</th></tr>
+  <tr><td>活动客户</td><td>客户全景列表，含快捷操作、搜索筛选、客户卡片</td></tr>
+  <tr><td>预约时段</td><td>查看各时段预约情况</td></tr>
+  <tr><td>复盘管理</td><td>所选活动当日复盘时间线与点评和复盘操作</td></tr>
+  <tr><td>成员动态</td><td>团队各组的动态和成员的工作完成情况</td></tr>
+  <tr><td>推送设置</td><td>动作提醒配置与推送路径设置</td></tr>
+</tbody></table>
+
+<h4 id="sec-admin-tab-customer">2-4、活动客户Tab</h4>
+
+<h5 id="sec-admin-tab-customer-action">2-4-1、快捷操作</h5>
+<table>
+  <tbody><tr><th>按钮</th><th>交互</th></tr>
+  <tr><td>商机采集</td><td>打开商机采集弹窗</td></tr>
+  <tr><td>上门预约</td><td>打开上门预约弹窗</td></tr>
+  <tr><td>协同装维</td><td>提示"暂未开放"（1秒后自动消失）</td></tr>
+  <tr><td>上报管理</td><td>打开上报管理弹窗</td></tr>
+</tbody></table>
+
+<h5 id="sec-admin-tab-customer-filter">2-4-2、筛选与搜索</h5>
+<ul>
+  <li>搜索框：按客户姓名/手机号搜索</li>
+  <li>筛选按钮：展开高级筛选面板</li><li>高级筛选面板：执行小组筛选、列表排序方式、客户标签筛选</li>
+  <li>状态快捷筛选：全部/待跟进/跟进中/已预约/已办理/已取消，各标签旁显示数量</li>
+</ul>
+
+<h5 id="sec-admin-tab-customer-card">2-4-3、客户卡片（5种状态）</h5>
+<table>
+  <tbody><tr><th>状态</th><th>卡片展示内容</th><th>操作按钮</th></tr>
+  <tr><td>待跟进</td><td>客户头像+姓名+手机号+本异网标签+跟进人信息、地址、来源和客户标签、下次跟进时间、备注、更新时间</td><td>预约上门、调整跟进时间</td></tr>
+  <tr><td>跟进中</td><td>同上，跟进时间为爽约新设置的时间</td><td>预约上门</td></tr>
+  <tr><td>已预约</td><td>同上，额外显示上门照片缩略图、预约时间高亮提示、如果是管理员（操盘手）本人跟进的预约单，显示GPS打卡按钮</td><td>GPS打卡/回单、标记爽约、重新分配</td></tr>
+  <tr><td>已办理</td><td>客户头像+姓名+手机号+本异网标签+跟进人信息、地址、来源和客户标签、打卡/回单照片、备注、更新时间</td><td>办理详情（侧边弹窗）</td></tr>
+  <tr><td>已取消</td><td>客户基本信息+取消原因说明</td><td>无</td></tr>
+</tbody></table>
+
+<h5 id="sec-admin-tab-customer-wx">2-4-4、企微好友标签点击</h5>
+<p>点击卡片上的「企微好友」标签，弹出微信好友信息弹窗，展示：</p>
+<ul>
+  <li>好友头像（首字占位）+ 昵称 + 微信号</li>
+  <li>跟进人姓名</li>
+</ul>
+
+<h4 id="sec-admin-tab-appointment">2-5、预约时段Tab</h4>
+<p>以时段网格形式展示活动期间各时段的预约到访负载分布，支持按日期切换查看。</p>
+
+<h5 id="sec-admin-tab-appointment-date">2-5-1、日期选择器</h5>
+<ul>
+  <li>横向滚动的日期药丸按钮，每个显示「周几 + 日期 + 单数」</li>
+  <li>选中态为深色填充，默认选中当天</li>
+  <li>点击切换后，下方时段网格刷新为对应日期的数据</li>
+</ul>
+
+<h5 id="sec-admin-tab-appointment-legend">2-5-2、图例与开关</h5>
+<ul>
+  <li>图例行：绿色圆点=已到访、橙色圆点=待到访、红色圆点=爽约</li>
+  <li>「隐藏无预约」开关：开启后，时段网格中无预约记录的时段行隐藏</li>
+</ul>
+
+<h5 id="sec-admin-tab-appointment-grid">2-5-3、时段网格</h5>
+<ul>
+  <li>按小组分列，每列顶部为组名</li>
+  <li>行按时段排列（如 09:00-10:00、10:00-11:00…）</li>
+  <li>单元格内容：预约数量 + 地址摘要</li>
+  <li>单元格底色根据状态着色：绿色=已到访、橙色=待到访、红色=爽约；无预约则为空</li>
+  <li>当前时段行高亮标识（左侧竖线或背景色）</li>
+</ul>
+
+<h4 id="sec-admin-tab-review">2-6、复盘管理Tab</h4>
+<p>以时间线形式展示当日复盘安排与完成情况，并支持主动点评互动。</p>
+
+<h5 id="sec-admin-tab-review-timeline">2-6-1、复盘时间线</h5>
+<ul>
+  <li>竖向时间线，展示三条复盘节点：早集合 → 午复盘 → 晚复盘</li>
+  <li>每个节点显示：名称、状态标签（已完成/待复盘/未开始）、计划时间</li>
+  <li>已完成节点：展开显示复盘文本内容 + 照片缩略图（可点击放大）+「查看」按钮</li>
+  <li>待复盘节点：显示「去复盘」按钮，点击进入复盘提交弹窗</li>
+  <li>未开始节点：仅显示状态标签，不可操作</li>
+</ul>
+
+<h5 id="sec-admin-tab-review-comment">2-6-2、主动点评</h5>
+<ul>
+  <li>位于时间线下方，标题「主动点评」</li>
+  <li>已有点评列表：每条展示点评人头像 + 姓名 + 时间 + 内容</li>
+  <li>底部「发起点评」按钮：点击弹出点评输入框，提交后实时追加到列表</li>
+</ul>
+
+<h4 id="sec-admin-tab-team">2-7、成员动态Tab</h4>
+<p>展示各小组及成员的实时工作进展数据，支持按组或按日期两种视图。</p>
+
+<h5 id="sec-admin-tab-team-group">2-7-1、组动态视图</h5>
+<ul>
+  <li>子标签「组动态」选中态</li>
+  <li>每组以卡片展示：左侧竖线颜色区分组别、组名 + 成员数</li>
+  <li>组级汇总数据：外呼 / 商机 / 吸粉 / 上门 / 新装 / 存量</li>
+  <li>组长点评文字（如有）</li>
+  <li>展开后显示组内成员详情卡片，每位成员展示个人维度指标（同组级汇总字段）</li>
+</ul>
+
+<h5 id="sec-admin-tab-team-date">2-7-2、日期视图</h5>
+<ul>
+  <li>子标签「日期」选中态</li>
+  <li>顶部日期药丸选择器（横向滚动），默认选中当天</li>
+  <li>选中日期后下方展示当日汇总数据（同组级汇总字段）</li>
+  <li>汇总下方为成员详情列表，按指标逐人展示</li>
+</ul>
+
+<h4 id="sec-admin-tab-push">2-8、推送设置Tab</h4>
+<p>配置活动期间的提醒动作和推送路径，确保关键节点信息及时触达相关人员。</p>
+
+<h5 id="sec-admin-tab-push-action">2-8-1、动作提醒配置</h5>
+<ul>
+  <li>三个子标签切换：单次提醒 / 多次提醒 / 实时提醒</li>
+  <li>每个子标签下为提醒项列表，每项展示：图标 + 提醒名称 + 描述 + 开关 + 时间（如已设置）</li>
+  <li>开关关闭态为灰色，开启态为主题色</li>
+  <li>列表底部「添加提醒」按钮，点击新增一条提醒项</li>
+  <li>单次提醒：仅触发一次；多次提醒：按间隔重复触发；实时提醒：事件发生即时推送</li>
+</ul>
+
+<h5 id="sec-admin-tab-push-path">2-8-2、提醒路径配置</h5>
+<ul>
+  <li>辅助路径：四个胶囊选项互斥切换 — 不启用 / 自动建群 / 企微已有群 / Webhook</li>
+  <li>默认路径：固定显示当前已配置的推送通道信息</li>
+  <li>选择「企微已有群」或「Webhook」时展开额外配置项（群ID / Webhook地址）</li>
+</ul>
+
+<div class="page-divider"></div>
+
+<h3 id="sec-admin-modal">3、管理员端 — 弹窗</h3>
+
+<h4 id="sec-admin-modal-opp">3-1、商机采集弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>关联客户-姓名</td><td>文本输入</td><td>可从卡片回填</td></tr>
+  <tr><td>关联客户-手机号</td><td>电话输入</td><td>可从卡片回填</td></tr>
+  <tr><td>商机类型</td><td>胶囊四选一</td><td>新增办理(默认) / 套餐改迁 / 产品升级 / 续约续费</td></tr>
+  <tr><td>产品名称</td><td>下拉选择</td><td>8种产品选项</td></tr>
+  <tr><td>预约时间</td><td>日期+时段选择</td><td>预填默认日期和时段</td></tr>
+  <tr><td>客户地址</td><td>文本+定位按钮</td><td>手输地址+地图定位</td></tr>
+  <tr><td>备注</td><td>文本域</td><td>自由填写</td></tr>
+  <tr><td>推送到企微群</td><td>开关</td><td>默认开启；开启时显示推送预览区域，按钮显示"保存并推送到群"；关闭时按钮变为"保存"</td></tr>
+  <tr><td>推送预览</td><td>只读</td><td>实时展示：客户姓名、手机号、产品名称</td></tr>
+</tbody></table>
+<p><span class="badge badge-btn">提交</span> 校验客户姓名和手机号必填，提交后关闭弹窗并显示成功提示</p>
+
+<h4 id="sec-admin-modal-apt">3-2、上门预约弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>客户信息-姓名</td><td>文本输入</td><td>可从卡片回填</td></tr>
+  <tr><td>客户信息-手机号</td><td>电话输入</td><td>可从卡片回填</td></tr>
+  <tr><td>跟进人</td><td>展示</td><td>显示当前跟进人</td></tr>
+  <tr><td>预约时间</td><td>日期+时段选择</td><td>预填默认日期和时段</td></tr>
+  <tr><td>上门地址</td><td>文本+定位按钮</td><td></td></tr>
+  <tr><td>产品名称</td><td>下拉选择</td><td>8种产品选项</td></tr>
+  <tr><td>客户需求描述</td><td>文本域</td><td></td></tr>
+  <tr><td>推送到企微群</td><td>开关</td><td>默认开启，逻辑同商机采集弹窗</td></tr>
+  <tr><td>推送预览</td><td>只读</td><td>实时展示：客户姓名、手机号、产品名称、预约时间</td></tr>
+</tbody></table>
+
+<h4 id="sec-admin-modal-report">3-3、上报管理弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>上报人</td><td>搜索输入</td><td>按上报人姓名筛选</td></tr>
+  <tr><td>受理人</td><td>搜索输入</td><td>按受理人姓名筛选</td></tr>
+  <tr><td>客户姓名/手机号</td><td>搜索输入</td><td>按客户信息筛选</td></tr>
+</tbody></table>
+<p>卡片列表展示每条上报的详细信息：</p>
+<ul>
+  <li>客户头像+姓名+手机号、上报时间</li>
+  <li>上报人+小组+企微/电话快捷按钮</li>
+  <li>办理产品、办理类型、受理门店、受理人员、合约期限</li>
+  <li>备注、推送状态</li>
+  <li><span class="badge badge-btn">一键转商机</span> — 将该上报转为商机记录</li>
+  <li><span class="badge badge-btn">确认完成</span> — 弹窗二次确认后标记该上报为已完成</li>
+</ul>
+<p><span class="badge badge-btn">确认</span> — 关闭弹窗</p>
+
+<h4 id="sec-admin-modal-wx">3-4、微信好友信息弹窗</h4>
+<ul>
+  <li>好友头像（姓名首字占位）+ 昵称 + 微信号</li>
+  <li>跟进人姓名</li>
+  <li>关闭按钮</li>
+</ul>
+
+<h4 id="sec-admin-modal-noshow">3-5、标记爽约弹窗</h4>
+<ul>
+  <li>爽约原因单选列表：改预约时间 / 客户临时有事 / 客户改变主意 / 地址不准确 / 跟进人未联系 / 其他</li>
+  <li>选择"改预约时间"后展开日期+时段选择器</li>
+  <li>确认按钮</li>
+</ul>
+
+<h4 id="sec-admin-modal-reassign">3-6、重新分配弹窗</h4>
+<ul>
+  <li>人员选择列表（选择具体人员而非分组）</li>
+  <li>确认按钮</li>
+</ul>
+
+<h4 id="sec-admin-modal-checkin">3-7、打卡/回单弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>GPS定位状态</td><td>只读</td><td>显示定位结果和偏差米数</td></tr>
+  <tr><td>上门客户</td><td>只读</td><td>客户姓名、手机号</td></tr>
+  <tr><td>上门结果</td><td>胶囊四选一</td><td>已成交 / 意向待跟进 / 暂无意向 / 客户爽约</td></tr>
+  <tr><td>回填业务号码</td><td>文本输入</td><td>选择"已成交"时显示，必填</td></tr>
+  <tr><td>爽约原因</td><td>单选列表</td><td>选择"客户爽约"时显示，含"改预约时间"展开日期选择</td></tr>
+</tbody></table>
+
+<h4 id="sec-admin-modal-comment">3-8、主动点评弹窗</h4>
+<ul>
+  <li>点评内容文本输入区域</li>
+  <li>提交按钮</li>
+</ul>
+
+<h4 id="sec-admin-modal-followup">3-9、调整跟进时间弹窗</h4>
+<ul>
+  <li>日期选择器</li>
+  <li>时段选择（上午/下午）</li>
+  <li>确认调整按钮</li>
+</ul>
+
+<h4 id="sec-admin-modal-convert">3-10、一键转商机弹窗</h4>
+<ul>
+  <li>确认将上报记录转为商机</li>
+  <li>确认按钮</li>
+</ul>
+
+<h4 id="sec-admin-modal-review">3-11、完整复盘报告 Overlay</h4>
+<ul>
+  <li>全屏覆盖式展示，顶部标题栏含返回按钮和"导出PDF"按钮</li>
+  <li>一、活动基础信息</li>
+  <li>二、目标达成分析（各指标完成率）</li>
+  <li>三、团队表现排名</li>
+</ul>
+
+<h4 id="sec-admin-modal-detail">3-12、办理详情侧边面板</h4>
+<ul>
+  <li>从右侧滑入，宽度85%最大330px</li>
+  <li>展示已办理客户的完整业务信息：预约时间、上门时间、业务号码等</li>
+</ul>
+
+<!-- ==================== 营销员端 ==================== -->
+<div class="page-divider"></div>
+<h2 id="sec-member">二、营销员端</h2>
+
+<h3>1、页面头部</h3>
+<table>
+  <tbody><tr><th>元素</th><th>交互/逻辑</th></tr>
+  <tr><td>活动名称</td><td>显示当前参加的活动名称</td></tr>
+  <tr><td>进行中状态标签</td><td>显示在标题右侧</td></tr>
+  <tr><td>活动概要</td><td>三栏展示：活动时间 / 天数进度 / 我的组</td></tr>
+</tbody></table>
+
+<h3>2、今日动作 / 活动汇总区域</h3>
+<table>
+  <tbody><tr><th>元素</th><th>交互/逻辑</th></tr>
+  <tr><td>汇总开关</td><td><span class="badge badge-toggle">开关</span> 默认为"未选中"状态，显示"今日动作"数据；点击切换到"选中"状态后显示"活动汇总"数据</td></tr>
+  <tr><td>今日动作标题</td><td>开关未选中时显示"今日动作"，选中后变为"活动汇总"</td></tr>
+  <tr><td>日期文字</td><td>今日动作时显示"06/25 周三"，汇总时显示"06/25-06/28"</td></tr>
+</tbody></table>
+
+<h4>2-1、今日动作指标</h4>
+<table>
+  <tbody>
+  <tr><th>类别</th><th>指标</th><th>说明</th></tr>
+  <tr><td rowspan="5">动作指标</td><td>商机采集</td><td>该活动内，本人通过"商机采集"录入信息的客户数量</td></tr>
+  <tr><td>企微吸粉</td><td>活动时间内，本人企微加客户好友的数量</td></tr>
+  <tr><td>上门预约</td><td>在商机采集后，本人已设置上门预约的客户数量</td></tr>
+  <tr><td>业务上报</td><td>本人通过"业务上报"功能提交的业务数量</td></tr>
+  <tr><td>外呼</td><td>本人通过外呼上报登记的外呼次数</td></tr>
+  </tbody>
+</table>
+<p>汇总开关切换为"选中"状态后，五项指标数据切换为活动全周期的汇总值。</p>
+
+<h3>3、操作按钮区（5列）</h3>
+<table>
+  <tbody><tr><th>按钮</th><th>交互</th></tr>
+  <tr><td>商机采集</td><td>打开商机采集弹窗</td></tr>
+  <tr><td>上门预约</td><td>打开上门预约弹窗</td></tr>
+  <tr><td>协同装维</td><td>提示"暂未开放"（1秒消失）</td></tr>
+  <tr><td>业务上报</td><td>打开业务上报弹窗（当前页面弹窗，非跳转）</td></tr>
+  <tr><td>上报外呼</td><td>打开上报外呼弹窗</td></tr>
+</tbody></table>
+
+<h3>4、活动客户清单</h3>
+
+<h4>4-1、搜索与筛选</h4>
+<table>
+  <tbody><tr><th>元素</th><th>交互/逻辑</th></tr>
+  <tr><td>搜索框</td><td>输入客户姓名或手机号搜索</td></tr>
+  <tr><td>筛选按钮</td><td>展开/收起高级筛选面板</td></tr>
+</tbody></table>
+
+<h4>4-2、高级筛选面板</h4>
+<table>
+  <tbody><tr><th>筛选项</th><th>可选值</th><th>交互</th></tr>
+  <tr><td>状态</td><td>全部 / 待跟进 / 跟进中 / 已预约 / 已办理 / 已取消</td><td>单选互斥</td></tr>
+  <tr><td>排序</td><td>最近动态 / 待处理优先</td><td>单选互斥</td></tr>
+  <tr><td>包含标签</td><td>企微好友 / 含上门预约</td><td>可多选toggle</td></tr>
+  <tr><td>客户工单状态</td><td>待跟进 / 跟进中 / 已预约 / 已办理 / 已取消</td><td>单选互斥，选择后卡片列表只展示对应状态</td></tr>
+</tbody></table>
+
+<h4>4-3、客户卡片（5种状态）</h4>
+<table>
+  <tbody><tr><th>状态</th><th>展示内容</th><th>操作按钮</th></tr>
+  <tr><td>待跟进</td><td>头像+姓名+手机号+网络标签+接触人、地址、来源标签、下次跟进时间、备注</td><td>预约上门、调整跟进时间</td></tr>
+  <tr><td>已办理</td><td>同上+已上门/业务确认标签、业务描述</td><td>办理详情（侧边面板）</td></tr>
+  <tr><td>跟进中</td><td>同上+企微好友标签、已预约标签</td><td>预约上门</td></tr>
+  <tr><td>已预约</td><td>同上+预约时间高亮+GPS打卡按钮</td><td>GPS定位上门打卡/回单</td></tr>
+  <tr><td>已取消</td><td>基本信息+取消备注</td><td>无</td></tr>
+</tbody></table>
+
+<div class="page-divider"></div>
+
+<h3>5、营销员端 — 弹窗</h3>
+
+<h4 id="sec-member-modal-checkin">5-1、上门打卡/回单弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>GPS定位状态</td><td>只读</td><td>显示定位成功/偏差米数</td></tr>
+  <tr><td>上门客户</td><td>只读</td><td>客户姓名、手机号、网络标签</td></tr>
+  <tr><td>现场照片</td><td>拍照上传</td><td>必填，支持拍照/选择图片</td></tr>
+  <tr><td>上门结果</td><td>胶囊四选一</td><td>已成交 / 意向待跟进 / 暂无意向 / 客户爽约</td></tr>
+  <tr><td>回填业务号码</td><td>文本输入</td><td>"已成交"时显示，必填</td></tr>
+  <tr><td>爽约原因</td><td>单选列表</td><td>"客户爽约"时显示，含6个原因选项；选"改预约时间"后展开日期+时段选择器</td></tr>
+</tbody></table>
+
+<h4 id="sec-member-modal-opp">5-2、商机采集弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>客户姓名</td><td>文本输入</td><td>提交时必填校验</td></tr>
+  <tr><td>手机号码</td><td>电话输入</td><td>提交时必填校验</td></tr>
+  <tr><td>商机类型</td><td>胶囊四选一</td><td>新增办理(默认) / 套餐改迁 / 产品升级 / 续约续费</td></tr>
+  <tr><td>产品名称</td><td>下拉选择</td><td>8种产品选项</td></tr>
+  <tr><td>预约时间</td><td>日期+时段选择</td><td></td></tr>
+  <tr><td>客户地址</td><td>文本+定位按钮</td><td></td></tr>
+  <tr><td>备注</td><td>文本域</td><td></td></tr>
+  <tr><td>推送到企微群</td><td>开关</td><td>默认开启；开启时显示推送预览+按钮显示"保存并推送到群"；关闭时隐藏预览+按钮显示"保存"</td></tr>
+  <tr><td>推送预览</td><td>只读</td><td>实时展示：客户姓名、手机号、产品名称</td></tr>
+</tbody></table>
+
+<h4 id="sec-member-modal-apt">5-3、上门预约弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>客户姓名</td><td>文本输入</td><td>可从卡片回填</td></tr>
+  <tr><td>手机号码</td><td>电话输入</td><td>可从卡片回填</td></tr>
+  <tr><td>预约时间</td><td>日期+时段选择</td><td></td></tr>
+  <tr><td>客户地址</td><td>文本+定位按钮</td><td></td></tr>
+  <tr><td>产品名称</td><td>下拉选择</td><td></td></tr>
+  <tr><td>客户需求描述</td><td>文本域</td><td></td></tr>
+  <tr><td>推送到企微群</td><td>开关</td><td>逻辑同商机采集弹窗</td></tr>
+  <tr><td>推送预览</td><td>只读</td><td>实时展示：客户姓名、手机号、产品名称、预约时间</td></tr>
+</tbody></table>
+
+<h4 id="sec-member-modal-biz">5-4、业务上报弹窗</h4>
+<p>标题与表单在同一滚动区域内上下滑动，标题不固定。</p>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>客户姓名</td><td>文本输入</td><td>必填</td></tr>
+  <tr><td>手机号码</td><td>电话输入(11位)</td><td>必填</td></tr>
+  <tr><td>办理产品</td><td>点击选择(子弹窗)</td><td>必填，选择产品后回填到主表单</td></tr>
+  <tr><td>办理类型</td><td>胶囊三选一</td><td>新增(默认) / 改迁 / 续约</td></tr>
+  <tr><td>合约期限</td><td>胶囊四选一</td><td>无合约(默认) / 1年 / 2年 / 3年</td></tr>
+  <tr><td>受理门店</td><td>下拉选择</td><td>默认"芙蓉中路营业厅"</td></tr>
+  <tr><td>受理人员</td><td>只读</td><td>自动显示当前用户</td></tr>
+  <tr><td>受理时间</td><td>只读</td><td>自动填充当前时间</td></tr>
+  <tr><td>附件上传</td><td>拍照x2</td><td>两个拍照位</td></tr>
+  <tr><td>备注说明</td><td>文本域</td><td>选填</td></tr>
+  <tr><td>推送到企微群</td><td>开关</td><td>默认开启</td></tr>
+  <tr><td>推送预览</td><td>只读</td><td>实时展示：客户姓名、产品、门店</td></tr>
+</tbody></table>
+<p><span class="badge badge-btn">草稿</span> 将当前表单保存为草稿（无需全部填写），提示"已保存为草稿：xxx"</p>
+<p><span class="badge badge-btn">提交报单</span> 校验客户姓名+手机号+办理产品必填，提交后关闭弹窗</p>
+
+<h5 id="sec-member-modal-bizprod">5-4-1、办理产品选择弹窗（子弹窗）</h5>
+<ul>
+  <li>5种产品选项：融合套餐299 / 5G升级 / 宽带提速 / 全屋WiFi / 智家设备</li>
+  <li>点击选中后关闭子弹窗，自动回填到主表单</li>
+  <li>取消按钮关闭子弹窗</li>
+</ul>
+
+<h4 id="sec-member-modal-outcall">5-5、上报外呼弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>外呼客户数</td><td>数值加减器</td><td>默认0，范围0-999</td></tr>
+  <tr><td>外呼数</td><td>数值加减器</td><td>默认0，范围0-999</td></tr>
+  <tr><td>接通数</td><td>数值加减器</td><td>默认0，范围0-999</td></tr>
+  <tr><td>手机通话截图</td><td>多图上传(3-6张)</td><td>至少3张，提示外呼客户数/外呼数/接通数各一张</td></tr>
+</tbody></table>
+<p><span class="badge badge-btn">提交上报</span> 必须全部填写后才可点击（否则按钮半透明禁用）</p>
+
+<h4 id="sec-member-modal-followup">5-6、调整跟进时间弹窗</h4>
+<ul>
+  <li>日期选择器</li>
+  <li>时段选择（上午/下午）</li>
+  <li>确认调整按钮</li>
+</ul>
+
+<h4 id="sec-member-modal-detail">5-7、办理详情侧边面板</h4>
+<ul>
+  <li>从右侧滑入，宽度85%最大330px</li>
+  <li>展示已办理客户的完整业务信息</li>
+</ul>
+
+<!-- ==================== 创建活动-跳转页 ==================== -->
+<div class="page-divider"></div>
+<h2 id="sec-create">三、创建活动-跳转页</h2>
+
+<h3>1、步骤导航</h3>
+<p>三步骤：基本信息 → 目标与团队 → 提醒与推送</p>
+<ul>
+  <li>步骤点可点击跳转（仅允许跳到已完成步骤或下一步）</li>
+  <li>步骤1活动名为空时"下一步"按钮禁用</li>
+</ul>
+
+<h3 id="sec-create-step1">2、第1步：基本信息</h3>
+
+<h4>2-1、活动基本信息卡片</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>活动名称</td><td>文本输入</td><td>必填，填写后激活"下一步"按钮</td></tr>
+  <tr><td>活动时间</td><td>日期范围选择</td><td>点击展开日期选择器</td></tr>
+  <tr><td>组织模式</td><td>三选一芯片</td><td>大兵团 / 门店常态化 / 四级阵地，选择后动态渲染活动类型选项</td></tr>
+  <tr><td>活动类型</td><td>动态胶囊选择</td><td>根据组织模式加载对应的类型分类和选项</td></tr>
+</tbody></table>
+
+<h4>2-2、活动地点卡片</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>活动小区/村</td><td>弹窗选择</td><td>点击打开小区/村选择弹窗</td></tr>
+  <tr><td>活动店中商</td><td>侧边栏选择</td><td>点击打开店中商选择侧边栏</td></tr>
+</tbody></table>
+
+<div class="page-divider"></div>
+<h3 id="sec-create-step2">3、第2步：目标与团队</h3>
+
+<h4>3-1、团队配置卡片</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>团队汇总</td><td>只读</td><td>显示"X组 · X人"</td></tr>
+  <tr><td>教练员</td><td>选择按钮</td><td>展示当前教练员信息，点击"选择"打开选择教练员弹窗</td></tr>
+  <tr><td>活动小组</td><td>卡片列表</td><td>每组展示：门店名称、成员列表（每人可删除）、添加成员按钮</td></tr>
+  <tr><td>添加小组</td><td>按钮</td><td>打开添加新小组弹窗</td></tr>
+  <tr><td>删除小组</td><td>图标按钮</td><td>确认后删除该组</td></tr>
+</tbody></table>
+
+<h4>3-2、目标设置卡片</h4>
+<table>
+  <tbody><tr><th>模式</th><th>说明</th></tr>
+  <tr><td>活动总目标</td><td>7个指标输入（增量/存量/上门/商机/外呼/企微吸粉/协同装维），自动计算日均要求</td></tr>
+  <tr><td>按日目标</td><td>7个指标按天输入，自动汇总活动总目标</td></tr>
+  <tr><td>按组/人目标</td><td>按小组折叠卡片+按成员Tab切换输入，自动汇总活动总目标</td></tr>
+</tbody></table>
+
+<div class="page-divider"></div>
+<h3 id="sec-create-step3">4、第3步：动作提醒与推送</h3>
+
+<h4>4-1、动作提醒配置</h4>
+<table>
+  <tbody><tr><th>Tab</th><th>说明</th></tr>
+  <tr><td>单次提醒</td><td>预置：早集合08:30 / 午复盘13:00 / 晚复盘18:00，每条可设时间、可删除；底部"添加单次提醒"按钮</td></tr>
+  <tr><td>多次提醒</td><td>预置：群表单收集09:00 / 业务发展上报17:00，同上</td></tr>
+  <tr><td>实时推送</td><td>预置：收集·商机 / 收集·预约上门 / 收集·报单结果 / 企微吸粉，同上</td></tr>
+</tbody></table>
+
+<h4>4-2、提醒路径配置</h4>
+<table>
+  <tbody><tr><th>Tab</th><th>说明</th></tr>
+  <tr><td>默认路径</td><td>工作台团队消息，不可关闭</td></tr>
+  <tr><td>辅助路径</td><td>四选一通道：不启用 / 自动建群（可查看预计群成员）/ 企微已有群 / Webhook（需填写URL）</td></tr>
+</tbody></table>
+
+<h3>5、底部操作栏</h3>
+<table>
+  <tbody><tr><th>按钮</th><th>显示条件</th><th>功能</th></tr>
+  <tr><td>上一步</td><td>步骤2、3</td><td>返回上一步</td></tr>
+  <tr><td>草稿</td><td>始终</td><td>打开草稿箱弹窗</td></tr>
+  <tr><td>下一步</td><td>步骤1、2</td><td>进入下一步（步骤1需活动名非空）</td></tr>
+  <tr><td>预览并提交</td><td>步骤3</td><td>打开活动预览确认弹窗</td></tr>
+</tbody></table>
+
+<div class="page-divider"></div>
+<h3>6、创建活动 — 弹窗</h3>
+
+<h4 id="sec-create-modal-community">6-1、选择活动小区/村弹窗</h4>
+<ul>
+  <li>城市下拉：14个地市选择</li>
+  <li>搜索框：输入关键字搜索小区</li>
+  <li>结果列表：单选radio样式</li>
+  <li>底部按钮：返回 + 提交</li>
+</ul>
+
+<h4 id="sec-create-modal-shop">6-2、选择活动店中商侧边栏</h4>
+<ul>
+  <li>从右侧滑入</li>
+  <li>搜索框 + "已选门店"过滤按钮</li>
+  <li>门店列表：每项有添加/取消按钮，支持多选</li>
+  <li>底部按钮：返回 + 确认</li>
+</ul>
+
+<h4 id="sec-create-modal-coach">6-3、选择教练员弹窗</h4>
+<ul>
+  <li>搜索框：实时过滤成员列表</li>
+  <li>成员列表：按门店分组，单选radio</li>
+  <li>底部按钮：取消 + 确认</li>
+</ul>
+
+<h4 id="sec-create-modal-member">6-4、选择成员弹窗</h4>
+<ul>
+  <li>搜索框 + 门店筛选胶囊</li>
+  <li>成员列表：按门店分组，checkbox多选</li>
+  <li>已选计数提示 + 确定按钮</li>
+</ul>
+
+<h4 id="sec-create-modal-group">6-5、添加新小组弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>小组名称</td><td>文本输入</td><td>必填</td></tr>
+  <tr><td>所属门店</td><td>选择</td><td>必填</td></tr>
+  <tr><td>指定店长</td><td>自动带出</td><td></td></tr>
+  <tr><td>选择组员</td><td>按钮</td><td>关闭当前弹窗后打开选择成员弹窗</td></tr>
+</tbody></table>
+
+<h4 id="sec-create-modal-action">6-6、添加动作弹窗</h4>
+<table>
+  <tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td>常用动作快选</td><td>胶囊5选1</td><td>企微吸粉/群收集表采集/数据通报/红包发放/客户回访，自动填入名称和说明</td></tr>
+  <tr><td>图标选择</td><td>12图标grid</td><td>选择动作展示图标</td></tr>
+  <tr><td>动作名称</td><td>文本输入</td><td>必填</td></tr>
+  <tr><td>动作说明</td><td>文本输入</td><td></td></tr>
+  <tr><td>提醒方式</td><td>胶囊3选1</td><td>定时 → 展示时间选择器；全天 → 展示起止时间+间隔设置；触发推送 → 说明文字</td></tr>
+</tbody></table>
+<p><span class="badge badge-btn">确认添加</span> 校验动作名称必填，添加后关闭弹窗</p>
+
+<h4 id="sec-create-modal-predmember">6-7、预计群成员弹窗</h4>
+<ul>
+  <li>按角色分组展示：操盘手 / 教练员 / 组员</li>
+  <li>"知道了"按钮关闭</li>
+</ul>
+
+<h4 id="sec-create-modal-draft">6-8、草稿箱弹窗</h4>
+<ul>
+  <li>标题"草稿箱"</li>
+  <li>已保存草稿列表：每条显示活动名称+"切换至"按钮</li>
+  <li>空状态提示（无草稿时显示）</li>
+  <li><span class="badge badge-btn">返回</span> 关闭弹窗</li>
+  <li><span class="badge badge-btn">保存当前活动为草稿</span> 以活动名称为标识保存，同时加入列表（活动名称为空时提示先填写）</li>
+</ul>
+<p>「切换至」按钮：将表单内容替换为所选草稿的内容，关闭弹窗并提示"已切换至草稿：xxx"</p>
+
+<h4 id="sec-create-modal-preview">6-9、活动预览确认弹窗</h4>
+<ul>
+  <li>预览横幅+渐变背景</li>
+  <li>汇总展示所有步骤填写的信息：活动名称/时间/组织模式/活动类型/地点、目标设置、动作提醒时间轴、团队预览</li>
+  <li><span class="badge badge-btn">返回修改</span> 关闭弹窗继续编辑</li>
+  <li><span class="badge badge-btn">确认提交</span> 提交活动（当前为原型，仅关闭弹窗）</li>
+</ul>
+
+<!-- ==================== 通用交互 ==================== -->
+<div class="page-divider"></div>
+<h2>四、通用交互说明</h2>
+
+<h3>1、弹窗机制</h3>
+<ul>
+  <li>点击遮罩层可关闭弹窗（side-panel除外）</li>
+  <li>弹窗打开时背景不可滚动（body添加modal-open类）</li>
+  <li>弹窗内表单区域超出时可独立滚动</li>
+  <li>子弹窗（如办理产品选择）从父弹窗之上打开，关闭子弹窗不影响父弹窗</li>
+</ul>
+
+<h3>2、Toast提示</h3>
+<ul>
+  <li>居中淡黑色半透明背景白色文字，默认2秒后自动消失</li>
+  <li>部分场景使用1秒消失（如"暂未开放"）</li>
+</ul>
+
+<h3>3、胶囊选择组件</h3>
+<ul>
+  <li>同组胶囊互斥选中（点击一个自动取消其余）</li>
+  <li>部分场景支持多选toggle（如"包含标签"筛选）</li>
+</ul>
+
+<h3>4、开关组件</h3>
+<ul>
+  <li>ds-toggle开关：点击切换active状态，控制关联内容显隐</li>
+</ul>
+
+<h3>5、客户状态配色约定</h3>
+<table>
+  <tbody><tr><th>状态</th><th>标识色</th></tr>
+  <tr><td>待跟进</td><td>紫色(#7B61FF)</td></tr>
+  <tr><td>跟进中</td><td>蓝色(#165DFF)</td></tr>
+  <tr><td>已预约</td><td>橙色(#F77234)</td></tr>
+  <tr><td>已办理</td><td>绿色(#00B42A)</td></tr>
+  <tr><td>已取消</td><td>灰色(#86909C)</td></tr>
+</tbody></table>
+
+<p class="hint" style="margin-top:40px;">— 以上内容可直接点击编辑，修改后保存文件即可 —</p>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 页面切换 ===== */
+function switchProto(src, tab) {
+  document.getElementById('protoFrame').src = src;
+  document.querySelectorAll('.proto-tab').forEach(function(t){ t.classList.remove('active'); });
+  tab.classList.add('active');
+  var map = {'1-1_活动管理员_活动列表.html':'sec-admin','1-3_活动管理员_活动工作台.html':'sec-admin','2_活动成员_活动工作台.html':'sec-member','1-2_活动管理员_创建活动.html':'sec-create'};
+  if(map[src]) scrollToHeading(map[src]);
+}
+
+/* ===== 事件→标题映射表 ===== */
+var MODAL_MAP = {
+  '1-3_活动管理员_活动工作台.html': {
+    opportunityModal:'sec-admin-modal-opp', appointmentModal:'sec-admin-modal-apt',
+    reportManageModal:'sec-admin-modal-report', wxFriendModal:'sec-admin-modal-wx',
+    panoramaNoShowModal:'sec-admin-modal-noshow', reassignModal:'sec-admin-modal-reassign',
+    panoCheckinModal:'sec-admin-modal-checkin', commentModal:'sec-admin-modal-comment',
+    followTimeModal:'sec-admin-modal-followup', convertOppModal:'sec-admin-modal-convert',
+    reviewOverlay:'sec-admin-modal-review', dealDetailModal:'sec-admin-modal-detail',
+    reviewModal:'sec-admin-tab-review', confirmDoneModal:'sec-admin-modal-report',
+    noShowModal:'sec-admin-modal-noshow', apptListFullModal:'sec-admin-tab-appointment'
+  },
+  '2_活动成员_活动工作台.html': {
+    checkinModal:'sec-member-modal-checkin', opportunityModal:'sec-member-modal-opp',
+    appointmentModal:'sec-member-modal-apt', businessReportModal:'sec-member-modal-biz',
+    bRptProductModal:'sec-member-modal-bizprod', callReportModal:'sec-member-modal-outcall',
+    followTimeModal:'sec-member-modal-followup', dealDetailModal:'sec-member-modal-detail'
+  },
+  '1-2_活动管理员_创建活动.html': {
+    villageModal:'sec-create-modal-community', storeDrawer:'sec-create-modal-shop',
+    selectCoachModal:'sec-create-modal-coach', addMemberModal:'sec-create-modal-member',
+    addGroupModal:'sec-create-modal-group', addActionModal:'sec-create-modal-action',
+    groupMembersModal:'sec-create-modal-predmember', draftModal:'sec-create-modal-draft',
+    previewModal:'sec-create-modal-preview', storeSelectModal:'sec-create-modal-shop'
+  }
+};
+
+var TAB_MAP = {
+  '1-3_活动管理员_活动工作台.html': {1:'sec-admin-tab-customer',2:'sec-admin-tab-appointment',3:'sec-admin-tab-review',4:'sec-admin-tab-team',5:'sec-admin-tab-push'}
+};
+
+var STEP_MAP = {
+  '1-2_活动管理员_创建活动.html': {1:'sec-create-step1',2:'sec-create-step2',3:'sec-create-step3'}
+};
+
+var VIEW_MAP = {
+  '1-3_活动管理员_活动工作台.html': {'view-workbench':'sec-admin-workbench'},
+  '1-1_活动管理员_活动列表.html': {'view-activity':'sec-admin-list'}
+};
+
+/* ===== 接收iframe消息并定位 ===== */
+function getPageName(url) {
+  return (url||'').split('/').pop().split('#')[0].split('?')[0];
+}
+
+window.addEventListener('message', function(e) {
+  var d = e.data;
+  if (!d || !d.type) return;
+  var page = getPageName(d.page);
+  var hid = null;
+  if (d.type === 'modal') hid = (MODAL_MAP[page]||{})[d.id];
+  else if (d.type === 'tab') hid = (TAB_MAP[page]||{})[d.index];
+  else if (d.type === 'step') hid = (STEP_MAP[page]||{})[d.step];
+  else if (d.type === 'view') hid = (VIEW_MAP[page]||{})[d.id];
+  if (hid) scrollToHeading(hid);
+});
+
+function scrollToHeading(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+  el.classList.remove('heading-highlight');
+  void el.offsetWidth;
+  el.classList.add('heading-highlight');
+}
+</script>
+
+
+
+</body></html>

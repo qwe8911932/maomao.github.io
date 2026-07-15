@@ -1,0 +1,2775 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>活动管理员-创建活动</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+    /* 其他组人员禁用样式 */
+    .member-in-other-group {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .member-in-other-group input[type="checkbox"] {
+      accent-color: #ccc;
+    }
+    /* 目标指标输入行 */
+    .target-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+    }
+    .target-row + .target-row {
+      border-top: 1px solid #F5F7FA;
+    }
+    .target-row .label {
+      font-size: 12px;
+      color: #5A5A72;
+    }
+    .target-row input {
+      width: 100px;
+      text-align: right;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1A1A2E;
+      background: transparent;
+      font-family: inherit;
+    }
+    .target-row input::placeholder {
+      color: #D5DDEA;
+      font-weight: 400;
+    }
+    .target-row .unit {
+      font-size:12px;
+      color: #9B9BB0;
+      margin-left: 4px;
+    }
+    /* SOP时间设置 */
+    .sop-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+    }
+    .sop-row + .sop-row {
+      border-top: 1px solid #F5F7FA;
+    }
+    .sop-row .icon-circle {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .sop-row .name {
+      font-size: 13px;
+      color: #1A1A2E;
+      font-weight: 500;
+    }
+    .sop-row .time {
+      margin-left: auto;
+      font-size: 13px;
+      color: #165DFF;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    /* 底部固定操作栏补充样式 */
+    .bottom-bar { box-shadow: 0 -4px 12px rgba(0,0,0,0.04); flex-shrink: 0; }
+    /* 禁用按钮样式 */
+    .btn-primary-disabled { background: var(--c-gray-200); color: var(--c-gray-400); pointer-events: none; }
+    /* 必填标记（与design-tokens对齐） */
+    .required-mark { color: var(--c-danger, #F53F3F); font-size: var(--f-sm, 11px); margin-left: 2px; }
+    /* 步骤条 */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0 40px;
+    }
+    .step-dot {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size:12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .step-dot.done {
+      background: #165DFF;
+      color: #fff;
+    }
+    .step-dot.active {
+      background: #fff;
+      border: 2px solid #165DFF;
+      color: #165DFF;
+      box-shadow: 0 0 0 3px rgba(22,93,255,0.12);
+    }
+    .step-dot.pending {
+      background: #F5F7FA;
+      color: #C1C9D5;
+    }
+    .step-line {
+      flex: 1;
+      height: 0;
+      border-top: 2px dashed rgba(255,255,255,0.35);
+      background: none;
+    }
+    .step-line.done {
+      border-top-style: solid;
+      border-top-color: rgba(255,255,255,0.9);
+    }
+    .step-content { display: none; }
+    .step-content.active { display: block; animation: stepFadeIn 0.3s ease; }
+    @keyframes stepFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .step-label { cursor: pointer; transition: color 0.2s; }
+  </style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="content-scroll">
+
+    <!-- ========== 顶部导航栏 ========== -->
+    <header class="gradient-header text-white px-4 pt-10 pb-4 sticky top-0 z-20">
+      <div class="flex items-center justify-between mb-3">
+        <button class="action-btn w-8 h-8 flex items-center justify-center">
+          <i class="fas fa-chevron-left text-lg"></i>
+        </button>
+        <h1 class="text-base font-semibold">创建活动</h1>
+        <div class="w-12"></div>
+      </div>
+      <!-- 步骤条 -->
+      <div class="step-bar" id="stepBar">
+        <div class="step-dot active" data-step="1" onclick="goToStep(1)">1</div>
+        <div class="step-line" id="line1"></div>
+        <div class="step-dot pending" data-step="2" onclick="goToStep(2)">2</div>
+        <div class="step-line" id="line2"></div>
+        <div class="step-dot pending" data-step="3" onclick="goToStep(3)">3</div>
+      </div>
+      <div class="flex items-center justify-between px-6 mt-2 text-[12px]">
+        <span class="step-label text-white font-medium" onclick="goToStep(1)">基本信息</span>
+        <span class="step-label text-white/50" onclick="goToStep(2)">目标与团队</span>
+        <span class="step-label text-white/50" onclick="goToStep(3)">提醒与推送</span>
+      </div>
+    </header>
+
+    <!-- ========== 第1步：基本信息 ========== -->
+    <div class="step-content active" data-step="1">
+
+    <!-- ========== 1. 活动基本信息 ========== -->
+    <div class="form-card mx-4 mt-3">
+      <div class="form-card-header">
+        <div class="bar bg-[#165DFF]"></div>
+        <span class="title">活动基本信息</span>
+         <span class="text-[10px] text-gray-500 ml-auto">必填项标记 <span class="text-[#FF4D4F]">*</span></span>
+      </div>
+      <div class="pt-3">
+        <!-- 活动名称 -->
+        <div class="form-row">
+          <div class="label">活动名称<span class="required-mark">*</span></div>
+          <div class="value">
+            <input type="text" placeholder="请输入活动名称" value="长沙芙蓉区·无智三改专项活动">
+          </div>
+        </div>
+        <div class="px-4 pb-2" style="margin-top:-4px;">
+           <span class="text-[10px] text-gray-500"><i class="fas fa-circle-info text-[12px] mr-0.5"></i>仅用于消息提醒标题和建群名称，无其他特别作用</span>
+        </div>
+        <!-- 活动时间 -->
+        <div class="form-row" onclick="openModal('dateRangeModal')" style="cursor:pointer">
+          <div class="label">活动时间<span class="required-mark">*</span></div>
+          <div class="value">
+            <span class="text-[#165DFF]" id="dateRangeDisplay">2026/06/25 - 2026/06/28</span>
+          </div>
+          <span class="arrow"><i class="fas fa-angle-right"></i></span>
+        </div>
+        <!-- 组织模式标签 -->
+        <div class="form-row">
+          <div class="label">组织模式<span class="required-mark">*</span></div>
+        </div>
+        <div class="flex gap-2 px-4 pt-2 pb-3" id="orgModeTabBar">
+          <div class="group-chip" id="orgTabBig" onclick="selectOrgMode('big')">
+            <i class="fas fa-chess-rook text-[12px] mr-0.5"></i>大兵团<span class="text-[10px] ml-0.5">16</span>
+          </div>
+          <div class="group-chip" id="orgTabStore" onclick="selectOrgMode('store')">
+            <i class="fas fa-store text-[12px] mr-0.5"></i>门店常态化<span class="text-[10px] ml-0.5">16</span>
+          </div>
+          <div class="group-chip" id="orgTabPosition" onclick="selectOrgMode('position')">
+            <i class="fas fa-layer-group text-[12px] mr-0.5"></i>四级阵地<span class="text-[10px] ml-0.5">18</span>
+          </div>
+        </div>
+        <!-- 活动类型区域（选择组织模式后展示） -->
+        <div id="activityTypeGroup">
+          <div class="px-4 py-6 text-center">
+             <span class="text-[10px] text-gray-500"><i class="fas fa-hand-pointer text-[12px] mr-1"></i>请选择上方组织模式，查看对应活动类型</span>
+          </div>
+        </div>
+        <style>
+          .type-category { margin-top: 8px; }
+          .type-category-title { font-size:12px; color: #165DFF; font-weight: 600; padding: 2px 0 4px 12px; display: flex; align-items: center; gap: 4px; }
+          .type-category-title::before { content: ''; width: 3px; height: 10px; background: #165DFF; border-radius: 1px; }
+          .type-category .capsule-group { padding-top: 0; }
+        </style>
+      </div>
+    </div>
+
+    <!-- ========== 2. 活动地点 ========== -->
+    <div class="form-card mx-4 mt-3">
+      <div class="form-card-header">
+        <div class="bar bg-[#165DFF]"></div>
+        <span class="title">活动地点</span>
+      </div>
+      <div class="pt-3">
+        <!-- 小区/村选择 -->
+        <div class="form-row" onclick="openModal('villageModal')" style="cursor:pointer">
+          <div class="label">活动小区/村<span class="required-mark">*</span></div>
+          <div class="value">
+            <span class="text-[#165DFF]" id="villageDisplay">长沙·芙蓉区</span>
+          </div>
+          <span class="arrow"><i class="fas fa-angle-right"></i></span>
+        </div>
+        <!-- 店中商选择 -->
+        <div class="form-row" style="cursor:default">
+          <div class="label">活动店中商<span class="required-mark">*</span></div>
+          <div class="value">
+            <span id="storeDisplay" class="text-[#165DFF]">飞鸿@长沙市商圈飞鸿步行街南门口专营店</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- ========== 活动小区/村选择弹窗 ========== -->
+    <div id="villageModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+      <div class="bg-white rounded-t-2xl w-full max-w-[390px] flex flex-col" style="max-height:85vh">
+        <!-- 标题栏 -->
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[#F0F2F5]">
+          <span class="text-sm font-semibold text-gray-800">选择活动小区/村</span>
+          <button onclick="closeModal('villageModal')" class="w-8 h-8 flex items-center justify-center text-gray-400"><i class="fas fa-xmark text-lg"></i></button>
+        </div>
+        <!-- 城市选择 + 搜索 -->
+        <div class="px-4 pt-3 pb-2">
+          <div class="flex gap-2 mb-2">
+            <!-- 城市下拉 -->
+            <div class="relative flex-shrink-0" id="cityDropdownWrap">
+              <button onclick="toggleCityDropdown()" class="flex items-center gap-1 px-3 py-2 bg-[#F5F7FA] rounded-lg text-[12px] text-gray-700 font-medium border border-[#E0E5EE]">
+                <span id="selectedCityLabel">选择城市</span>
+                <i class="fas fa-chevron-down text-[10px] text-gray-400 ml-1"></i>
+              </button>
+              <div id="cityDropdown" class="hidden absolute top-full left-0 mt-1 bg-white rounded-lg shadow-lg border border-[#E0E5EE] z-10 max-h-[180px] overflow-y-auto w-[120px]">
+                <div class="py-1">
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('长沙')">长沙</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('株洲')">株洲</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('湘潭')">湘潭</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('衡阳')">衡阳</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('邵阳')">邵阳</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('岳阳')">岳阳</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('常德')">常德</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('张家界')">张家界</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('益阳')">益阳</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('郴州')">郴州</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('永州')">永州</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('怀化')">怀化</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('娄底')">娄底</div>
+                  <div class="px-3 py-1.5 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="selectCity('湘西')">湘西</div>
+                </div>
+              </div>
+            </div>
+            <!-- 搜索框 -->
+            <div class="flex-1 flex items-center bg-[#F5F7FA] rounded-lg border border-[#E0E5EE] overflow-hidden">
+              <input type="text" id="villageSearchInput" placeholder="输入关键字查找小区村（7级地址）" class="flex-1 bg-transparent px-3 py-2 text-[12px] outline-none" onkeydown="if(event.key==='Enter')searchVillage()">
+              <button onclick="searchVillage()" class="px-3 py-2 text-[#165DFF] text-[12px] font-medium flex-shrink-0"><i class="fas fa-search"></i></button>
+            </div>
+          </div>
+        </div>
+        <!-- 搜索结果列表 -->
+        <div class="flex-1 overflow-y-auto px-4" id="villageListContainer" style="min-height:200px">
+          <div class="py-6 text-center text-[12px] text-gray-400" id="villageEmptyHint">
+            <i class="fas fa-map-marker-alt text-gray-300 text-2xl mb-2"></i>
+            <div>请选择城市并搜索小区/村</div>
+          </div>
+        </div>
+        <!-- 底部按钮 -->
+        <div class="flex gap-3 px-4 py-3 border-t border-[#F0F2F5]">
+          <button onclick="closeModal('villageModal')" class="flex-1 py-2.5 text-sm text-gray-600 bg-gray-100 rounded-lg action-btn">返回</button>
+          <button onclick="confirmVillage()" class="flex-1 py-2.5 text-sm text-white bg-[#165DFF] rounded-lg action-btn font-medium">提交</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========== 活动日期范围选择弹窗 ========== -->
+    <div id="dateRangeModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+      <div class="bg-white rounded-t-2xl w-full max-w-[390px] flex flex-col" style="max-height:80vh">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[#F0F2F5]">
+          <span class="text-sm font-semibold text-gray-800">选择活动日期</span>
+          <button onclick="closeModal('dateRangeModal')" class="w-8 h-8 flex items-center justify-center text-gray-400"><i class="fas fa-xmark text-lg"></i></button>
+        </div>
+        <div class="px-4 pt-3 pb-1">
+          <div class="bg-[#F5F7FA] rounded-lg px-3 py-2 flex items-center gap-2 mb-3">
+            <i class="fas fa-circle-info text-gray-400 text-[12px]"></i>
+            <span class="text-[10px] text-gray-500">选择活动日期后，默认为0:00点开始，23:59结束</span>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-gray-700 font-medium" id="dateSelectHint">请选择开始日期</span>
+              <div class="w-2 h-2 rounded-full bg-[#165DFF] animate-pulse" id="datePulseDot"></div>
+            </div>
+            <button onclick="resetDateSelection()" class="text-[10px] text-gray-400 action-btn"><i class="fas fa-rotate-left text-[10px] mr-0.5"></i>重选</button>
+          </div>
+        </div>
+        <div class="px-4 pb-1">
+          <div class="flex items-center justify-between mb-2">
+            <button onclick="changeCalMonth(-1)" class="w-8 h-8 flex items-center justify-center text-gray-400 action-btn"><i class="fas fa-chevron-left"></i></button>
+            <span class="text-sm font-medium text-gray-800" id="calMonthLabel">2026年6月</span>
+            <button onclick="changeCalMonth(1)" class="w-8 h-8 flex items-center justify-center text-gray-400 action-btn"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="grid grid-cols-7 text-center mb-1">
+            <span class="text-[10px] text-gray-400 py-1">日</span>
+            <span class="text-[10px] text-gray-400 py-1">一</span>
+            <span class="text-[10px] text-gray-400 py-1">二</span>
+            <span class="text-[10px] text-gray-400 py-1">三</span>
+            <span class="text-[10px] text-gray-400 py-1">四</span>
+            <span class="text-[10px] text-gray-400 py-1">五</span>
+            <span class="text-[10px] text-gray-400 py-1">六</span>
+          </div>
+          <div class="grid grid-cols-7 text-center gap-y-1" id="calGrid"></div>
+        </div>
+        <div class="flex gap-3 px-4 py-3 border-t border-[#F0F2F5] mt-2">
+          <button onclick="closeModal('dateRangeModal')" class="flex-1 py-2.5 text-sm text-gray-600 bg-gray-100 rounded-lg action-btn">取消</button>
+          <button onclick="confirmDateRange()" class="flex-1 py-2.5 text-sm text-white bg-[#165DFF] rounded-lg action-btn font-medium" id="confirmDateBtn">确认</button>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- end step 1 -->
+
+    <!-- ========== 第2步：目标与团队 ========== -->
+    <div class="step-content" data-step="2">
+
+    <div class="form-card mx-4 mt-3">
+      <div class="form-card-header pb-2">
+        <div class="bar bg-[#165DFF]"></div>
+        <span class="title">团队配置</span>
+        <span class="text-[10px] text-[#165DFF] ml-auto font-medium" id="teamSummary">2组 · 6人</span>
+      </div>
+      <div class="pt-1">
+        <!-- 教练员 -->
+        <div class="form-row">
+          <div class="label">教练员<span class="required-mark">*</span></div>
+          <div class="value">
+            <div class="flex items-center justify-end gap-1.5" id="coachDisplay">
+              <div class="w-6 h-6 bg-[#7B61FF] rounded-full flex items-center justify-center">
+                <span class="text-white text-[12px] font-bold" id="coachAvatar">李</span>
+              </div>
+              <span class="text-[12px] text-gray-700" id="coachName">李四五</span>
+              <span class="text-[10px] text-gray-400" id="coachCode">LJ20240010</span>
+              <button onclick="openModal('selectCoachModal')" class="ml-1 px-2 py-1 bg-[#E8F0FF] text-[#165DFF] rounded text-[10px] font-medium action-btn border border-[#C6D9FF]"><i class="fas fa-user-pen text-[10px] mr-0.5"></i>选择</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 小组列表 -->
+      <div class="px-4 pb-2">
+        <div class="flex items-center justify-between mb-2 mt-1">
+          <span class="text-xs text-gray-500 font-medium"><i class="fas fa-users text-[12px] mr-1"></i>活动小组</span>
+          <button onclick="openModal('addGroupModal')" class="text-[12px] text-[#165DFF] flex items-center gap-0.5 action-btn font-medium">
+            <i class="fas fa-plus text-[12px]"></i> 添加小组
+          </button>
+        </div>
+
+        <!-- 第1组 -->
+        <div class="group-card bg-[#F8FAFF] rounded-lg mb-2 overflow-hidden" id="group1">
+          <div class="flex items-center justify-between px-3 py-1.5 border-b border-[#EEF0F5]">
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5 bg-[#165DFF] rounded flex items-center justify-center flex-shrink-0">
+                <span class="text-white text-[12px] font-bold">1</span>
+              </div>
+              <span class="text-xs font-medium text-gray-800 flex-shrink-0">第1组</span>
+              <span class="text-[10px] text-gray-400 flex-shrink-0">3人</span>
+            </div>
+            <button onclick="removeGroup('group1')" class="text-gray-300 hover:text-[#FF4D4F] text-xs"><i class="fas fa-trash-can"></i></button>
+          </div>
+          <div class="px-3 pt-1.5 pb-1">
+            <span class="text-[10px] text-gray-400 leading-snug"><i class="fas fa-store text-[10px] mr-1"></i>飞鸿@长沙市商圈飞鸿步行街南门口专营店</span>
+          </div>
+          <div class="px-3 py-2 flex flex-wrap gap-2">
+            <div class="flex items-center gap-1.5 bg-white rounded-full px-2.5 py-1 border border-[#E0E5EE]">
+              <div class="w-5 h-5 bg-[#FF8C42] rounded-full flex items-center justify-center"><span class="text-white text-[12px] font-bold">周</span></div>
+              <span class="text-[12px] text-gray-700">周明</span>
+              <span class="text-[10px] text-gray-400">LJ20240001</span>
+              <span class="text-[10px] text-[#FF8C42]">店长</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white rounded-full px-2.5 py-1 border border-[#E0E5EE]">
+              <div class="w-5 h-5 bg-[#165DFF] rounded-full flex items-center justify-center"><span class="text-white text-[12px] font-bold">刘</span></div>
+              <span class="text-[12px] text-gray-700">刘芳</span>
+              <span class="text-[10px] text-gray-400">LJ20240002</span>
+              <button onclick="removeMember(this)" class="text-gray-300 hover:text-[#FF4D4F] text-[12px] ml-0.5"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white rounded-full px-2.5 py-1 border border-[#E0E5EE]">
+              <div class="w-5 h-5 bg-[#00B42A] rounded-full flex items-center justify-center"><span class="text-white text-[12px] font-bold">陈</span></div>
+              <span class="text-[12px] text-gray-700">陈刚</span>
+              <span class="text-[10px] text-gray-300">无揽机工号</span>
+              <button onclick="removeMember(this)" class="text-gray-300 hover:text-[#FF4D4F] text-[12px] ml-0.5"><i class="fas fa-xmark"></i></button>
+            </div>
+            <button onclick="openAddMemberModal('group1')" class="flex items-center gap-1 bg-white rounded-full px-2.5 py-1 border border-dashed border-[#165DFF] text-[#165DFF] text-[12px] action-btn">
+              <i class="fas fa-plus text-[12px]"></i> 添加
+            </button>
+          </div>
+        </div>
+
+        <!-- 第2组 -->
+        <div class="group-card bg-[#F8FAFF] rounded-lg mb-2 overflow-hidden" id="group2">
+          <div class="flex items-center justify-between px-3 py-1.5 border-b border-[#EEF0F5]">
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5 bg-[#165DFF] rounded flex items-center justify-center flex-shrink-0">
+                <span class="text-white text-[12px] font-bold">2</span>
+              </div>
+              <span class="text-xs font-medium text-gray-800 flex-shrink-0">第2组</span>
+              <span class="text-[10px] text-gray-400 flex-shrink-0">3人</span>
+            </div>
+            <button onclick="removeGroup('group2')" class="text-gray-300 hover:text-[#FF4D4F] text-xs"><i class="fas fa-trash-can"></i></button>
+          </div>
+          <div class="px-3 pt-1.5 pb-1">
+            <span class="text-[10px] text-gray-400 leading-snug"><i class="fas fa-store text-[10px] mr-1"></i>飞鸿@长沙市商圈飞鸿步行街南门口专营店</span>
+          </div>
+          <div class="px-3 py-2 flex flex-wrap gap-2">
+            <div class="flex items-center gap-1.5 bg-white rounded-full px-2.5 py-1 border border-[#E0E5EE]">
+              <div class="w-5 h-5 bg-[#FF8C42] rounded-full flex items-center justify-center"><span class="text-white text-[12px] font-bold">赵</span></div>
+              <span class="text-[12px] text-gray-700">赵静</span>
+              <span class="text-[10px] text-gray-400">LJ20240003</span>
+              <span class="text-[10px] text-[#FF8C42]">店长</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white rounded-full px-2.5 py-1 border border-[#E0E5EE]">
+              <div class="w-5 h-5 bg-[#165DFF] rounded-full flex items-center justify-center"><span class="text-white text-[12px] font-bold">孙</span></div>
+              <span class="text-[12px] text-gray-700">孙磊</span>
+              <span class="text-[10px] text-gray-300">无揽机工号</span>
+              <button onclick="removeMember(this)" class="text-gray-300 hover:text-[#FF4D4F] text-[12px] ml-0.5"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white rounded-full px-2.5 py-1 border border-[#E0E5EE]">
+              <div class="w-5 h-5 bg-[#00B42A] rounded-full flex items-center justify-center"><span class="text-white text-[12px] font-bold">吴</span></div>
+              <span class="text-[12px] text-gray-700">吴婷</span>
+              <span class="text-[10px] text-gray-400">LJ20240004</span>
+              <button onclick="removeMember(this)" class="text-gray-300 hover:text-[#FF4D4F] text-[12px] ml-0.5"><i class="fas fa-xmark"></i></button>
+            </div>
+            <button onclick="openAddMemberModal('group2')" class="flex items-center gap-1 bg-white rounded-full px-2.5 py-1 border border-dashed border-[#165DFF] text-[#165DFF] text-[12px] action-btn">
+              <i class="fas fa-plus text-[12px]"></i> 添加
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+
+    </div>
+
+    <!-- ========== 3. 目标设置 ========== -->
+    <div class="form-card mx-4 mt-3">
+      <div class="form-card-header">
+        <div class="bar bg-[#165DFF]"></div>
+        <span class="title">目标设置</span>
+      </div>
+      <!-- 模式切换：下拉框 -->
+      <div class="px-4 pt-3 pb-2 flex items-center gap-2" id="targetModeBar">
+        <span class="text-[12px] text-gray-700 font-medium flex-shrink-0">目标计算方式</span>
+        <div class="relative flex-1" id="targetModeDropdownWrap">
+          <button onclick="toggleTargetModeDropdown()" class="w-full flex items-center justify-between px-3 py-2 bg-[#F5F7FA] rounded-lg text-[12px] text-[#165DFF] font-medium border border-[#C6D9FF] action-btn">
+            <span id="targetModeLabel"><i class="fas fa-flag-checkered text-[12px] mr-1"></i>活动总目标</span>
+            <i class="fas fa-chevron-down text-[10px] text-[#165DFF] ml-1"></i>
+          </button>
+          <div id="targetModeDropdown" class="hidden absolute top-full left-0 mt-1 bg-white rounded-lg shadow-lg border border-[#E0E5EE] z-10 w-full">
+            <div class="py-1">
+              <div class="px-3 py-2 text-[12px] text-[#165DFF] bg-[#F0F4FF] cursor-pointer font-medium" onclick="switchTargetMode('total')"><i class="fas fa-flag-checkered text-[12px] mr-1"></i>活动总目标</div>
+              <div class="px-3 py-2 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="switchTargetMode('daily')"><i class="fas fa-calendar-day text-[12px] mr-1"></i>按日目标</div>
+              <div class="px-3 py-2 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer" onclick="switchTargetMode('group')"><i class="fas fa-users text-[12px] mr-1"></i>按组/人目标</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 按日目标模式 -->
+      <div id="dailyTargetSection" style="display:none;">
+        <div class="px-4 pb-1">
+          <div class="bg-[#FFF8F0] rounded-lg px-3 py-1.5 flex items-center gap-1.5">
+            <i class="fas fa-circle-info text-[#FF8C42] text-[12px]"></i>
+            <span class="text-[10px] text-[#A17A4A]">输入每日目标，活动总目标将自动汇总（活动共4天）</span>
+          </div>
+        </div>
+        <div class="pt-1">
+          <div class="target-row">
+            <div class="label"><i class="fas fa-arrow-trend-up text-[#FF8C42] text-[12px] mr-1"></i>增量/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="increment" oninput="calcTotal()">
+              <span class="unit">户/天</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-database text-[#00B42A] text-[12px] mr-1"></i>存量/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="stock" oninput="calcTotal()">
+              <span class="unit">户/天</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-walking text-[#165DFF] text-[12px] mr-1"></i>上门/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="visit" oninput="calcTotal()">
+              <span class="unit">户/天</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-lightbulb text-[#7B61FF] text-[12px] mr-1"></i>商机/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="opportunity" oninput="calcTotal()">
+              <span class="unit">户/天</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-phone text-[#14C9C9] text-[12px] mr-1"></i>外呼/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="call" oninput="calcTotal()">
+              <span class="unit">通/天</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-user-plus text-[#F77234] text-[12px] mr-1"></i>企微吸粉/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="wxfan" oninput="calcTotal()">
+              <span class="unit">人/天</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-screwdriver-wrench text-[#165DFF] text-[12px] mr-1"></i>协同装维/日</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="daily-input" data-key="install" oninput="calcTotal()">
+              <span class="unit">单/天</span>
+            </div>
+          </div>
+        </div>
+        <!-- 自动汇总 -->
+        <div class="mx-4 my-2 bg-[#F0F4FF] rounded-lg px-3 py-2">
+          <div class="text-[10px] text-gray-500 font-medium mb-1.5"><i class="fas fa-calculator text-[12px] mr-1"></i>活动总目标（自动汇总）</div>
+          <div class="grid grid-cols-4 text-center gap-1">
+            <div>
+              <div class="text-sm font-bold text-[#FF8C42]" id="totalIncrement">--</div>
+             <div class="text-[10px] text-gray-500">增量</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#00B42A]" id="totalStock">--</div>
+               <div class="text-[10px] text-gray-500">存量</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#165DFF]" id="totalVisit">--</div>
+               <div class="text-[10px] text-gray-500">上门</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#7B61FF]" id="totalOpportunity">--</div>
+               <div class="text-[10px] text-gray-500">商机</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#14C9C9]" id="totalCall">--</div>
+             <div class="text-[10px] text-gray-500">外呼</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#F77234]" id="totalWxfan">--</div>
+               <div class="text-[10px] text-gray-500">企微吸粉</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#165DFF]" id="totalInstall">--</div>
+               <div class="text-[10px] text-gray-500">协同装维</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 活动总目标模式 -->
+      <div id="totalTargetSection">
+        <div class="px-4 pb-1">
+          <div class="bg-[#F0F4FF] rounded-lg px-3 py-1.5 flex items-center gap-1.5">
+            <i class="fas fa-circle-info text-[#165DFF] text-[12px]"></i>
+            <span class="text-[10px] text-[#4A6DA5]">输入活动总目标，日均值将自动计算（活动共4天）</span>
+          </div>
+        </div>
+        <div class="pt-1">
+          <div class="target-row">
+            <div class="label"><i class="fas fa-arrow-trend-up text-[#FF8C42] text-[12px] mr-1"></i>增量目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="increment" oninput="calcDaily()">
+              <span class="unit">户</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-database text-[#00B42A] text-[12px] mr-1"></i>存量目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="stock" oninput="calcDaily()">
+              <span class="unit">户</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-walking text-[#165DFF] text-[12px] mr-1"></i>上门目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="visit" oninput="calcDaily()">
+              <span class="unit">户</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-lightbulb text-[#7B61FF] text-[12px] mr-1"></i>商机目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="opportunity" oninput="calcDaily()">
+              <span class="unit">户</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-phone text-[#14C9C9] text-[12px] mr-1"></i>外呼目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="call" oninput="calcDaily()">
+              <span class="unit">通</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-user-plus text-[#F77234] text-[12px] mr-1"></i>企微吸粉目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="wxfan" oninput="calcDaily()">
+              <span class="unit">人</span>
+            </div>
+          </div>
+          <div class="target-row">
+            <div class="label"><i class="fas fa-screwdriver-wrench text-[#165DFF] text-[12px] mr-1"></i>协同装维目标</div>
+            <div class="flex items-center">
+              <input type="number" placeholder="0" class="total-input" data-key="install" oninput="calcDaily()">
+              <span class="unit">单</span>
+            </div>
+          </div>
+        </div>
+        <!-- 日均计算 -->
+        <div class="mx-4 my-2 bg-[#FFF8F0] rounded-lg px-3 py-2">
+          <div class="text-[10px] text-gray-500 font-medium mb-1.5"><i class="fas fa-divide text-[12px] mr-1"></i>日均要求（自动计算）</div>
+          <div class="grid grid-cols-4 text-center gap-1">
+            <div>
+              <div class="text-sm font-bold text-[#FF8C42]" id="dailyIncrement">--</div>
+             <div class="text-[10px] text-gray-500">增量/天</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#00B42A]" id="dailyStock">--</div>
+               <div class="text-[10px] text-gray-500">存量/天</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#165DFF]" id="dailyVisit">--</div>
+               <div class="text-[10px] text-gray-500">上门/天</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#7B61FF]" id="dailyOpportunity">--</div>
+               <div class="text-[10px] text-gray-500">商机/天</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#14C9C9]" id="dailyCall">--</div>
+             <div class="text-[10px] text-gray-500">外呼/天</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#F77234]" id="dailyWxfan">--</div>
+               <div class="text-[10px] text-gray-500">吸粉/天</div>
+             </div>
+             <div>
+               <div class="text-sm font-bold text-[#165DFF]" id="dailyInstall">--</div>
+               <div class="text-[10px] text-gray-500">装维/天</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 按组目标模式 -->
+      <div id="groupTargetSection" style="display:none;">
+        <div class="px-4 pb-1">
+          <div class="bg-[#F0FFF4] rounded-lg px-3 py-1.5 flex items-center gap-1.5">
+            <i class="fas fa-circle-info text-[#00B42A] text-[12px]"></i>
+            <span class="text-[10px] text-[#4A8A5A]">输入每组目标，活动总目标将自动汇总</span>
+          </div>
+        </div>
+        <div id="groupTargetList" class="pt-1">
+          <!-- 动态渲染：每组一个折叠卡片 -->
+        </div>
+        <!-- 自动汇总 -->
+        <div class="mx-4 my-2 bg-[#F0FFF4] rounded-lg px-3 py-2">
+          <div class="text-[10px] text-gray-500 font-medium mb-1.5"><i class="fas fa-calculator text-[12px] mr-1"></i>活动总目标（自动汇总）</div>
+          <div class="grid grid-cols-4 text-center gap-1">
+            <div>
+              <div class="text-sm font-bold text-[#FF8C42]" id="grpTotalIncrement">--</div>
+              <div class="text-[10px] text-gray-500">增量</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#00B42A]" id="grpTotalStock">--</div>
+              <div class="text-[10px] text-gray-500">存量</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#165DFF]" id="grpTotalVisit">--</div>
+              <div class="text-[10px] text-gray-500">上门</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#7B61FF]" id="grpTotalOpportunity">--</div>
+              <div class="text-[10px] text-gray-500">商机</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#14C9C9]" id="grpTotalCall">--</div>
+              <div class="text-[10px] text-gray-500">外呼</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#F77234]" id="grpTotalWxfan">--</div>
+              <div class="text-[10px] text-gray-500">企微吸粉</div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#165DFF]" id="grpTotalInstall">--</div>
+              <div class="text-[10px] text-gray-500">协同装维</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 业务发展目标统计方式：按店中商统计（默认） -->
+      <div class="px-4 pt-2 pb-1">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fas fa-store text-[#165DFF] text-[12px]"></i>
+            <span class="text-[12px] text-gray-700 font-medium">按店中商统计</span>
+          </div>
+          <span class="text-[10px] text-[#165DFF] bg-[#E8F0FF] px-1.5 py-0.5 rounded font-medium">默认</span>
+        </div>
+        <div class="bg-[#F0F4FF] rounded-lg px-3 py-2 flex items-start gap-2 mt-2">
+          <i class="fas fa-circle-info text-[#165DFF] text-[12px] mt-0.5 flex-shrink-0"></i>
+          <div class="text-[10px] text-[#4A6DA5] leading-relaxed">
+            以活动店中商的<strong>店中商归属</strong>统计到活动，订单中门店与活动店中商匹配即计入活动目标完成。
+          </div>
+        </div>
+      </div>
+    </div>
+    </div><!-- end step 2 -->
+
+    <!-- ========== 第3步：动作提醒与推送 ========== -->
+    <div class="step-content" data-step="3">
+
+    <!-- ========== 5. 动作提醒配置 ========== -->
+    <div class="form-card mx-4 mt-3">
+      <div class="form-card-header">
+        <div class="bar bg-[#165DFF]"></div>
+        <span class="title">动作提醒配置</span>
+         <span class="text-[10px] text-gray-500 ml-auto" id="actionCount">9个提醒</span>
+      </div>
+
+      <!-- Tab栏：单次/多次/实时 -->
+      <div class="flex gap-0 px-4 pt-2 pb-0 border-b border-[#F0F2F5]" id="actionTabBar">
+        <div class="px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-[#165DFF] text-[#165DFF] font-semibold" id="actionTabOnce" onclick="switchActionTab('once')">
+          <i class="fas fa-clock text-[12px] mr-0.5"></i>单次提醒
+        </div>
+        <div class="px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-500" id="actionTabRepeat" onclick="switchActionTab('repeat')">
+          <i class="fas fa-clock-rotate-left text-[12px] mr-0.5"></i>多次提醒
+        </div>
+        <div class="px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-500" id="actionTabRealtime" onclick="switchActionTab('realtime')">
+          <i class="fas fa-bolt text-[12px] mr-0.5"></i>实时提醒
+        </div>
+      </div>
+
+      <!-- 单次提醒列表 -->
+      <div id="actionOnceList">
+        <!-- 早集合 -->
+        <div class="sop-row action-item">
+          <div class="icon-circle bg-[#FFF3E8] text-[#FF8C42]">
+            <i class="fas fa-sun"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">早集合 <span class="text-[10px] text-gray-400">最迟09:00</span></div>
+            <div class="text-[10px] text-gray-400 mt-0.5">集合点名、任务分配</div>
+          </div>
+          <div class="time" onclick="this.querySelector('input').showPicker && this.querySelector('input').showPicker()">
+            <input type="time" value="08:30" max="09:00" class="border-none outline-none bg-transparent text-[#165DFF] font-medium text-[13px] w-[70px] cursor-pointer" style="font-family:inherit;">
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <!-- 午复盘 -->
+        <div class="sop-row action-item" style="background:#F0F8F0;">
+          <div class="icon-circle bg-[#E8F8EE] text-[#00B42A]">
+            <i class="fas fa-utensils"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">午复盘</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">进度复盘、问题汇总</div>
+          </div>
+          <div class="time" onclick="this.querySelector('input').showPicker && this.querySelector('input').showPicker()">
+            <input type="time" value="13:00" class="border-none outline-none bg-transparent text-[#165DFF] font-medium text-[13px] w-[70px] cursor-pointer" style="font-family:inherit;">
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <!-- 晚复盘 -->
+        <div class="sop-row action-item" style="background:#F0F0FF;">
+          <div class="icon-circle bg-[#E8E0FF] text-[#7B61FF]">
+            <i class="fas fa-moon"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">晚复盘</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">当日总结、明日规划</div>
+          </div>
+          <div class="time" onclick="this.querySelector('input').showPicker && this.querySelector('input').showPicker()">
+            <input type="time" value="18:00" class="border-none outline-none bg-transparent text-[#165DFF] font-medium text-[13px] w-[70px] cursor-pointer" style="font-family:inherit;">
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+      </div>
+
+      <!-- 多次提醒列表 -->
+      <div id="actionRepeatList" style="display:none">
+        <!-- 群表单收集 -->
+        <div class="sop-row action-item">
+          <div class="icon-circle bg-[#FFF3E8] text-[#FF8C42]">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">群表单收集</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">定时提醒填表，表结果实时推送到群</div>
+          </div>
+          <div class="time" onclick="this.querySelector('input').showPicker && this.querySelector('input').showPicker()">
+            <input type="time" value="09:00" class="border-none outline-none bg-transparent text-[#165DFF] font-medium text-[13px] w-[70px] cursor-pointer" style="font-family:inherit;">
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <!-- 业务发展上报 -->
+        <div class="sop-row action-item" style="background:#F0F8F0;">
+          <div class="icon-circle bg-[#E8F8EE] text-[#00B42A]">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">业务发展上报</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">定时提醒上报当日业务发展数据</div>
+          </div>
+          <div class="time" onclick="this.querySelector('input').showPicker && this.querySelector('input').showPicker()">
+            <input type="time" value="17:00" class="border-none outline-none bg-transparent text-[#165DFF] font-medium text-[13px] w-[70px] cursor-pointer" style="font-family:inherit;">
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+      </div>
+
+      <!-- 实时提醒列表 -->
+      <div id="actionRealtimeList" style="display:none">
+        <!-- 收集·商机 -->
+        <div class="sop-row action-item">
+          <div class="icon-circle bg-[#E8F0FF] text-[#165DFF]">
+            <i class="fas fa-file-circle-check"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">收集·商机</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">收到商机结果自动推送到群</div>
+          </div>
+          <div class="time">
+            <i class="fas fa-bolt text-[#FF8C42] text-[12px]"></i> 实时
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <!-- 收集·预约上门 -->
+        <div class="sop-row action-item" style="background:#F0F8F0;">
+          <div class="icon-circle bg-[#E8F8EE] text-[#00B42A]">
+            <i class="fas fa-house-chimney-user"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">收集·预约上门</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">收到预约上门结果自动推送到群</div>
+          </div>
+          <div class="time">
+            <i class="fas fa-bolt text-[#FF8C42] text-[12px]"></i> 实时
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <!-- 收集·报单结果 -->
+        <div class="sop-row action-item" style="background:#FFF8F0;">
+          <div class="icon-circle bg-[#FFF3E8] text-[#FF8C42]">
+            <i class="fas fa-receipt"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">收集·报单结果</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">收到报单结果自动推送到群</div>
+          </div>
+          <div class="time">
+            <i class="fas fa-bolt text-[#FF8C42] text-[12px]"></i> 实时
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <!-- 企微吸粉 -->
+        <div class="sop-row action-item" style="background:#F0F0FF;">
+          <div class="icon-circle bg-[#E8E0FF] text-[#7B61FF]">
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="name">企微吸粉</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">引导客户添加企微、沉淀私域</div>
+          </div>
+          <div class="time">
+            <i class="fas fa-bolt text-[#FF8C42] text-[12px]"></i> 实时
+          </div>
+          <div class="ds-toggle active ml-2" onclick="this.classList.toggle('active')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 提醒路径配置 ========== -->
+    <div class="form-card mx-4 mt-3">
+      <div class="form-card-header">
+        <div class="bar bg-[#165DFF]"></div>
+        <span class="title">提醒路径</span>
+         <span class="text-[10px] text-gray-500 ml-auto" id="pathCount">共2条路径</span>
+      </div>
+      <!-- 路径类型标签 -->
+      <div class="flex gap-0 px-4 pt-2 pb-0 border-b border-[#F0F2F5]" id="pathTabBar">
+        <div class="px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-400" id="pathTabExtra" onclick="switchPathTab('extra')">
+          <i class="fas fa-plus-circle text-[12px] mr-0.5"></i>辅助路径
+        </div>
+        <div class="px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-[#165DFF] text-[#165DFF] font-semibold" id="pathTabMust" onclick="switchPathTab('must')">
+          <i class="fas fa-bell text-[12px] mr-0.5"></i>默认路径
+        </div>
+      </div>
+
+      <!-- 辅助路径 -->
+      <div id="pathExtraSection" class="pt-2" style="display:none;">
+        <div class="px-4 pb-1">
+          <div class="text-[10px] text-gray-500">可选一种，同步推送至企微群</div>
+        </div>
+        <div class="capsule-group px-4" id="pushChannelExtra" style="padding-top:0;">
+          <div class="capsule" data-channel="none" onclick="switchPushChannel('none')">
+            <i class="fas fa-ban text-[12px] mr-1"></i>不启用
+          </div>
+          <div class="capsule active" data-channel="auto" onclick="switchPushChannel('auto')">
+            <i class="fas fa-users-rectangle text-[12px] mr-1"></i>自动建群
+          </div>
+          <div class="capsule" data-channel="exist" onclick="switchPushChannel('exist')">
+            <i class="fab fa-weixin text-[12px] mr-1"></i>企微已有群
+          </div>
+          <div class="capsule" data-channel="webhook" onclick="switchPushChannel('webhook')">
+            <i class="fas fa-link text-[12px] mr-1"></i>Webhook
+          </div>
+        </div>
+
+        <!-- 自动建群说明 -->
+        <div id="channelAuto" class="px-4 pb-3">
+          <div class="bg-[#F0F9FF] rounded-lg px-3 py-2.5 flex items-start gap-2">
+            <i class="fas fa-circle-info text-[#165DFF] text-[12px] mt-0.5 flex-shrink-0"></i>
+            <div class="text-[10px] text-[#4A6DA5] leading-relaxed">
+              提交后将自动创建企微内部群，群成员包含：操盘手、教练员、全部组员（共 <strong class="text-[#165DFF]">7人</strong>）。群名自动生成为活动名称。提醒消息同时推送到<strong>工作台团队消息</strong>和此群。
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5 px-1 cursor-pointer" onclick="openModal('groupMembersModal')">
+            <span class="text-[10px] text-gray-500"><i class="fas fa-user-group text-[12px] mr-1"></i>预计群成员</span>
+            <div class="flex items-center gap-1">
+              <div class="flex -space-x-1.5">
+                <div class="w-5 h-5 bg-[#165DFF] rounded-full border border-white flex items-center justify-center"><span class="text-white text-[12px] font-bold">张</span></div>
+                <div class="w-5 h-5 bg-[#7B61FF] rounded-full border border-white flex items-center justify-center"><span class="text-white text-[12px] font-bold">李</span></div>
+                <div class="w-5 h-5 bg-[#FF8C42] rounded-full border border-white flex items-center justify-center"><span class="text-white text-[12px] font-bold">周</span></div>
+                <div class="w-5 h-5 bg-[#00B42A] rounded-full border border-white flex items-center justify-center"><span class="text-white text-[12px] font-bold">刘</span></div>
+                <div class="w-5 h-5 bg-gray-300 rounded-full border border-white flex items-center justify-center"><span class="text-white text-[12px] font-bold">+4</span></div>
+              </div>
+              <span class="text-[10px] text-[#165DFF] font-medium">7人</span>
+              <i class="fas fa-angle-right text-gray-400 text-[12px]"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 选择企微已有群 -->
+        <div id="channelExist" class="px-4 pb-3" style="display:none;">
+          <div class="form-row" style="padding-left:0; padding-right:0;">
+            <div class="label">选择群聊<span class="required-mark">*</span></div>
+            <div class="value">
+              <span class="text-gray-400">仅应用创建的群</span>
+            </div>
+            <span class="arrow"><i class="fas fa-angle-right"></i></span>
+          </div>
+          <div class="bg-[#FFF8F0] rounded-lg px-3 py-2 flex items-start gap-2 mt-1">
+            <i class="fas fa-triangle-exclamation text-[#FF8C42] text-[12px] mt-0.5 flex-shrink-0"></i>
+            <span class="text-[10px] text-[#A17A4A]"><strong>仅支持选择通过应用创建的群聊</strong>，企微手动创建的群无法被选择。提醒消息同时推送到<strong>工作台团队消息</strong>和所选群聊。</span>
+          </div>
+        </div>
+
+        <!-- Webhook地址 -->
+        <div id="channelWebhook" class="px-4 pb-3" style="display:none;">
+          <div class="mb-2">
+            <label class="block text-[10px] text-gray-500 mb-1.5"><i class="fas fa-link text-[10px] mr-1"></i>群机器人 Webhook 地址 <span class="text-[#FF4D4F]">*</span></label>
+            <input type="url" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[12px] focus:border-[#165DFF] focus:outline-none font-mono" style="font-size:12px;">
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="text-[12px] text-[#165DFF] flex items-center gap-1 action-btn font-medium">
+              <i class="fas fa-vial text-[12px]"></i> 测试连接
+            </button>
+            <span class="text-[10px] text-gray-400">发送测试消息验证地址是否可用</span>
+          </div>
+          <div class="bg-[#F5F7FA] rounded-lg px-3 py-2 flex items-start gap-2 mt-2">
+            <i class="fas fa-circle-info text-gray-400 text-[12px] mt-0.5 flex-shrink-0"></i>
+            <span class="text-[10px] text-gray-500">在企微群聊「群设置-消息推送-添加」即可获取 Webhook 地址，此方式支持同时推送多群。</span>
+          </div>
+        </div>
+      </div>
+      <!-- 默认路径（不可取消） -->
+      <div id="pathMustSection" class="pt-2">
+        <div class="px-4 pb-1">
+          <div class="text-[10px] text-gray-500">默认路径且不可取消</div>
+        </div>
+        <div class="px-4 pb-3">
+          <div class="bg-[#F0F4FF] rounded-lg px-3 py-2.5 flex items-center gap-3">
+            <div class="w-8 h-8 bg-[#165DFF] rounded-lg flex items-center justify-center flex-shrink-0">
+              <i class="fas fa-users text-white text-xs"></i>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[12px] text-gray-800 font-medium">工作台团队消息</span>
+                <span class="text-[10px] text-[#165DFF] bg-[#E8F0FF] px-1.5 py-0.5 rounded">默认</span>
+              </div>
+              <div class="text-[10px] text-gray-500">所有动作提醒均会推送到工作台团队消息</div>
+            </div>
+            <div class="flex items-center">
+              <div class="w-8 h-[18px] bg-[#165DFF] rounded-full relative cursor-not-allowed opacity-80">
+                <div class="absolute right-0.5 top-0.5 w-3.5 h-3.5 bg-white rounded-full shadow-sm"></div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-[#F0F9FF] rounded-lg px-3 py-2 flex items-start gap-2 mt-2">
+            <i class="fas fa-circle-info text-[#165DFF] text-[12px] mt-0.5 flex-shrink-0"></i>
+            <div class="text-[10px] text-[#4A6DA5] leading-relaxed">工作台团队消息为<strong>默认推送路径</strong>，所有动作提醒和表单结果均会同步推送至团队工作台消息，无法关闭。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    </div><!-- end step 3 -->
+
+  </div>
+
+  <!-- ========== 底部固定操作栏 ========== -->
+  <div class="bottom-bar" id="bottomBar">
+    <button id="prevBtn" onclick="prevStep()" class="flex-1 py-3 text-sm text-gray-600 bg-gray-100 rounded-xl action-btn font-medium flex items-center justify-center gap-1.5" style="display:none;">
+      <i class="fas fa-chevron-left text-xs"></i> 上一步
+    </button>
+    <button id="draftBtn" onclick="handleSave()" class="py-3 text-sm text-gray-600 bg-gray-100 rounded-xl action-btn font-medium flex items-center justify-center gap-1.5 px-3">
+      <i class="far fa-bookmark text-xs" id="saveIcon"></i> <span id="saveBtnText">保存</span>
+    </button>
+    <button id="nextBtn" onclick="nextStep()" class="flex-[2] py-3 text-sm rounded-xl action-btn font-medium flex items-center justify-center gap-1.5 btn-primary-disabled">
+      下一步 <i class="fas fa-chevron-right text-xs"></i>
+    </button>
+    <button id="submitBtn" onclick="openModal('previewModal')" class="flex-[2] py-3 text-sm text-white bg-[#165DFF] rounded-xl action-btn font-medium flex items-center justify-center gap-1.5" style="display:none;">
+      <i class="fas fa-eye text-xs"></i> 预览并提交
+    </button>
+  </div>
+
+
+</div>
+
+<!-- ========== 模态框：选择教练员 ========== -->
+<div id="selectCoachModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+  <div class="modal-content bg-white w-[390px] rounded-t-2xl" style="max-height: 85vh; display: flex; flex-direction: column;">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 flex-shrink-0">
+      <h3 class="text-base font-semibold text-gray-800">选择教练员</h3>
+      <button onclick="closeModal('selectCoachModal')" class="w-8 h-8 flex items-center justify-center text-gray-400">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <!-- 搜索栏 -->
+    <div class="px-4 py-3 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="flex-1 flex items-center bg-[#F5F7FA] rounded-lg px-3 py-2 gap-2">
+          <i class="fas fa-magnifying-glass text-gray-400 text-xs"></i>
+          <input type="text" placeholder="搜索姓名/工号" class="bg-transparent text-sm flex-1 outline-none" id="coachSearchInput" oninput="filterCoachMembers(this.value)">
+        </div>
+      </div>
+    </div>
+    <!-- 成员列表（单选） -->
+    <div class="flex-1 overflow-y-auto px-4 pb-4" id="coachMemberList">
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="周明" data-code="43010201">
+          <input type="radio" name="coachSelect" value="周明" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#FF8C42] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">周</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">周明</div><div class="text-[10px] text-gray-400">店长 · 43010201</div></div>
+          <span class="text-[10px] text-[#FF8C42] bg-[#FFF3E8] px-1.5 py-0.5 rounded">店长</span>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="刘芳" data-code="43010202">
+          <input type="radio" name="coachSelect" value="刘芳" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">刘</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">刘芳</div><div class="text-[10px] text-gray-400">店员 · 43010202</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="陈刚" data-code="43010203">
+          <input type="radio" name="coachSelect" value="陈刚" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">陈</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">陈刚</div><div class="text-[10px] text-gray-400">店员 · 43010203</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="赵静" data-code="43010301">
+          <input type="radio" name="coachSelect" value="赵静" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#7B61FF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">赵</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">赵静</div><div class="text-[10px] text-gray-400">店员 · 43010301</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="孙磊" data-code="43010302">
+          <input type="radio" name="coachSelect" value="孙磊" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">孙</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">孙磊</div><div class="text-[10px] text-gray-400">店员 · 43010302</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="吴婷" data-code="43010303">
+          <input type="radio" name="coachSelect" value="吴婷" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">吴</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">吴婷</div><div class="text-[10px] text-gray-400">店员 · 43010303</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="钱伟" data-code="43010401">
+          <input type="radio" name="coachSelect" value="钱伟" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#14C9C9] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">钱</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">钱伟</div><div class="text-[10px] text-gray-400">店员 · 43010401</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-name="郑丽" data-code="43010402">
+          <input type="radio" name="coachSelect" value="郑丽" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">郑</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">郑丽</div><div class="text-[10px] text-gray-400">店员 · 43010402</div></div>
+        </label>
+        <label class="flex items-center gap-2.5 py-2 cursor-pointer" data-name="王强" data-code="43010403">
+          <input type="radio" name="coachSelect" value="王强" class="w-4 h-4 accent-[#165DFF]" onchange="onCoachSelect(this)">
+          <div class="w-7 h-7 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">王</span></div>
+          <div class="flex-1"><div class="text-xs text-gray-800 font-medium">王强</div><div class="text-[10px] text-gray-400">店员 · 43010403</div></div>
+        </label>
+    </div>
+    <!-- 底部按钮 -->
+    <div class="flex gap-3 px-4 py-3 border-t border-[#F0F2F5] flex-shrink-0">
+      <button onclick="closeModal('selectCoachModal')" class="flex-1 py-2.5 text-sm text-gray-600 bg-gray-100 rounded-lg action-btn">取消</button>
+      <button onclick="confirmCoach()" class="flex-1 py-2.5 text-sm text-white bg-[#165DFF] rounded-lg action-btn font-medium">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 模态框：添加成员 ========== -->
+<div id="addMemberModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+  <div class="modal-content bg-white w-[390px] rounded-t-2xl" style="max-height: 85vh; display: flex; flex-direction: column;">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 flex-shrink-0">
+      <h3 class="text-base font-semibold text-gray-800">选择成员</h3>
+      <button onclick="closeModal('addMemberModal')" class="w-8 h-8 flex items-center justify-center text-gray-400">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <!-- 搜索栏 -->
+    <div class="px-4 py-3 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="flex-1 flex items-center bg-[#F5F7FA] rounded-lg px-3 py-2 gap-2">
+          <i class="fas fa-magnifying-glass text-gray-400 text-xs"></i>
+          <input type="text" placeholder="搜索姓名/工号" class="bg-transparent text-sm flex-1 outline-none" oninput="filterMembers(this.value)">
+        </div>
+        <button class="text-xs text-[#165DFF] flex-shrink-0 action-btn">确定</button>
+      </div>
+    </div>
+
+    <!-- 成员列表 -->
+    <div class="flex-1 overflow-y-auto px-4 pb-4" id="memberList">
+      <!-- 已选项提示 -->
+      <div class="bg-[#F0F4FF] rounded-lg px-3 py-2 mb-3 flex items-center gap-2">
+        <i class="fas fa-check-circle text-[#165DFF] text-xs"></i>
+        <span class="text-[10px] text-[#165DFF]">已选 <strong>0</strong> 人，勾选后点击确定添加到当前小组</span>
+      </div>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="周明">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#FF8C42] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">周</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">周明</div><div class="text-[10px] text-gray-400">店长 · 43010201</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+        <span class="text-[10px] text-[#FF8C42] bg-[#FFF3E8] px-1.5 py-0.5 rounded">店长</span>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="刘芳">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">刘</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">刘芳</div><div class="text-[10px] text-gray-400">店员 · 43010202</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="陈刚">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">陈</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">陈刚</div><div class="text-[10px] text-gray-400">店员 · 43010203</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="赵静">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#7B61FF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">赵</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">赵静</div><div class="text-[10px] text-gray-400">店员 · 43010301</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="孙磊">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">孙</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">孙磊</div><div class="text-[10px] text-gray-400">店员 · 43010302</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="吴婷">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">吴</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">吴婷</div><div class="text-[10px] text-gray-400">店员 · 43010303</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="钱伟">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#14C9C9] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">钱</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">钱伟</div><div class="text-[10px] text-gray-400">店员 · 43010401</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 border-b border-gray-50 cursor-pointer" data-member="郑丽">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">郑</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">郑丽</div><div class="text-[10px] text-gray-400">店员 · 43010402</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+      <label class="flex items-center gap-2.5 py-2 cursor-pointer" data-member="王强">
+        <input type="checkbox" class="w-4 h-4 accent-[#165DFF] rounded">
+        <div class="w-7 h-7 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[12px] font-bold">王</span></div>
+        <div class="flex-1 flex items-center justify-between">
+          <div><div class="text-xs text-gray-800 font-medium">王强</div><div class="text-[10px] text-gray-400">店员 · 43010403</div></div>
+          <span class="member-group-hint text-[10px] text-gray-400 flex-shrink-0"></span>
+        </div>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 模态框：预计群成员 ========== -->
+<div id="groupMembersModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+  <div class="modal-content bg-white w-[390px] rounded-t-2xl" style="max-height:70vh; display:flex; flex-direction:column;">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 flex-shrink-0">
+      <h3 class="text-base font-semibold text-gray-800">预计群成员</h3>
+      <button onclick="closeModal('groupMembersModal')" class="w-8 h-8 flex items-center justify-center text-gray-400">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <!-- 角色分组 -->
+    <div class="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+      <!-- 操盘手 -->
+      <div>
+        <div class="text-[10px] text-gray-400 mb-2 flex items-center gap-1"><i class="fas fa-crown text-[#FFB020] text-[10px]"></i>操盘手（1人）</div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#165DFF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">张</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">张明远</div><div class="text-[10px] text-gray-400">操盘手</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- 教练员 -->
+      <div>
+        <div class="text-[10px] text-gray-400 mb-2 flex items-center gap-1"><i class="fas fa-whistle text-[#7B61FF] text-[10px]"></i>教练员（1人）</div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#7B61FF] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">李</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">李思涵</div><div class="text-[10px] text-gray-400">教练员</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- 组员 -->
+      <div>
+        <div class="text-[10px] text-gray-400 mb-2 flex items-center gap-1"><i class="fas fa-user text-[#FF8C42] text-[10px]"></i>组员（5人）</div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#FF8C42] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">周</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">周晓东</div><div class="text-[10px] text-gray-400">第1组 · 店员</div></div>
+          </div>
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#00B42A] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">刘</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">刘佳琪</div><div class="text-[10px] text-gray-400">第1组 · 店员</div></div>
+          </div>
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#F53F3F] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">陈</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">陈志豪</div><div class="text-[10px] text-gray-400">第2组 · 店长</div></div>
+          </div>
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#0FC6C2] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">王</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">王雨萱</div><div class="text-[10px] text-gray-400">第2组 · 店员</div></div>
+          </div>
+          <div class="flex items-center gap-2.5 py-2 px-2 rounded-lg hover:bg-gray-50">
+            <div class="w-8 h-8 bg-[#3491FA] rounded-full flex items-center justify-center flex-shrink-0"><span class="text-white text-[13px] font-bold">许</span></div>
+            <div class="flex-1"><div class="text-xs text-gray-800 font-medium">许涛</div><div class="text-[10px] text-gray-400">第2组 · 店员</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="px-4 py-3 border-t border-gray-100 flex-shrink-0">
+      <button onclick="closeModal('groupMembersModal')" class="w-full py-2.5 text-sm text-white bg-[#165DFF] rounded-lg font-medium">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 模态框：添加小组 ========== -->
+<div id="addGroupModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+  <div class="modal-content bg-white w-[390px] rounded-t-2xl max-h-[75vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+      <h3 class="text-base font-semibold text-gray-800">添加新小组</h3>
+      <button onclick="closeModal('addGroupModal')" class="w-8 h-8 flex items-center justify-center text-gray-400">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <div class="px-4 py-4 space-y-4">
+      <!-- 小组名称 -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1.5">小组名称 <span class="text-red-500">*</span></label>
+        <input type="text" placeholder="如：第6组" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:border-[#165DFF] focus:outline-none">
+      </div>
+      <!-- 所属门店 -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1.5">所属门店 <span class="text-red-500">*</span></label>
+        <div class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-[#F5F7FA] flex items-center">
+          <span class="text-gray-700">飞鸿@长沙市商圈飞鸿步行街南门口专营店</span>
+        </div>
+      </div>
+      <!-- 指定店长 -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1.5">指定店长 <span class="text-red-500">*</span></label>
+        <div class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm flex items-center justify-between cursor-pointer">
+          <span class="text-gray-400">选择门店后自动带出</span>
+          <i class="fas fa-angle-right text-gray-400 text-xs"></i>
+        </div>
+      </div>
+      <!-- 选择组员 -->
+      <div>
+        <label class="block text-xs text-gray-600 mb-1.5">选择组员</label>
+        <button onclick="closeModal('addGroupModal');openModal('addMemberModal')" class="w-full border border-dashed border-[#165DFF] rounded-lg px-3 py-3 text-sm text-[#165DFF] flex items-center justify-center gap-1.5 action-btn bg-[#F0F4FF]">
+          <i class="fas fa-user-plus text-xs"></i> 从人员库中选择
+        </button>
+      </div>
+      <!-- 按钮 -->
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeModal('addGroupModal')" class="flex-1 py-2.5 text-sm text-gray-600 bg-gray-100 rounded-lg action-btn">取消</button>
+        <button onclick="closeModal('addGroupModal')" class="flex-1 py-2.5 text-sm text-white bg-[#165DFF] rounded-lg action-btn font-medium">确认添加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ========== 模态框：预览确认 ========== -->
+<div id="previewModal" class="modal-overlay modal-hidden fixed inset-0 z-[200] flex items-end justify-center bg-black/40">
+  <div class="modal-content bg-white w-[390px] rounded-t-2xl max-h-[85vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+      <h3 class="text-base font-semibold text-gray-800">活动预览确认</h3>
+      <button onclick="closeModal('previewModal')" class="w-8 h-8 flex items-center justify-center text-gray-400">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <div class="px-4 py-4">
+      <!-- 预览横幅 -->
+      <div class="gradient-header h-24 rounded-xl flex items-center justify-center mb-3">
+        <i class="fas fa-bullhorn text-white/25 text-3xl"></i>
+      </div>
+      <!-- 预览信息 -->
+      <div class="space-y-3">
+        <div class="flex items-start gap-2">
+          <span class="text-[10px] text-gray-500 w-16 flex-shrink-0 pt-0.5">活动名称</span>
+          <span class="text-xs text-gray-800 font-medium">长沙芙蓉区·无智三改专项活动</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-[10px] text-gray-500 w-16 flex-shrink-0 pt-0.5">活动时间</span>
+          <span class="text-xs text-gray-800">2026/06/25 - 2026/06/28（4天）</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-[10px] text-gray-500 w-16 flex-shrink-0 pt-0.5">组织模式</span>
+          <span class="text-xs text-[#165DFF]" id="previewOrgMode">未选择</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-[10px] text-gray-500 w-16 flex-shrink-0 pt-0.5">活动类型</span>
+          <span class="text-xs text-[#165DFF]" id="previewActType">未选择</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-[10px] text-gray-500 w-16 flex-shrink-0 pt-0.5">活动地点</span>
+          <span class="text-xs text-gray-800">长沙·芙蓉区 · 3家门店</span>
+        </div>
+      </div>
+      <!-- 预览目标 -->
+      <div class="mt-4 bg-[#F8FAFF] rounded-lg p-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-[10px] text-gray-500 font-medium">目标设置</div>
+          <span class="text-[10px] text-[#00B42A] bg-[#F0FFF4] rounded px-1.5 py-0.5" id="previewTargetMode">活动总目标</span>
+        </div>
+        <div class="grid grid-cols-4 text-center" id="previewTargetGrid">
+           <div>
+             <div class="text-sm font-bold text-[#FF8C42]" id="prevIncrement">--</div>
+             <div class="text-[10px] text-gray-500">增量</div>
+           </div>
+           <div>
+             <div class="text-sm font-bold text-[#00B42A]" id="prevStock">--</div>
+             <div class="text-[10px] text-gray-500">存量</div>
+           </div>
+           <div>
+             <div class="text-sm font-bold text-[#165DFF]" id="prevVisit">--</div>
+             <div class="text-[10px] text-gray-500">上门</div>
+           </div>
+           <div>
+             <div class="text-sm font-bold text-[#7B61FF]" id="prevOpportunity">--</div>
+             <div class="text-[10px] text-gray-500">商机</div>
+           </div>
+           <div>
+             <div class="text-sm font-bold text-[#14C9C9]" id="prevCall">--</div>
+             <div class="text-[10px] text-gray-500">外呼</div>
+           </div>
+           <div>
+             <div class="text-sm font-bold text-[#F77234]" id="prevWxfan">--</div>
+             <div class="text-[10px] text-gray-500">企微吸粉</div>
+           </div>
+           <div>
+             <div class="text-sm font-bold text-[#165DFF]" id="prevInstall">--</div>
+             <div class="text-[10px] text-gray-500">协同装维</div>
+          </div>
+        </div>
+        <!-- 按组目标详情（仅按组模式显示） -->
+        <div id="previewGroupDetail" style="display:none;" class="mt-2 pt-2 border-t border-[#E0E5EE]"></div>
+      </div>
+      <!-- 预览SOP -->
+      <div class="mt-3 bg-[#FFF8F0] rounded-lg p-3">
+        <div class="text-[10px] text-gray-500 font-medium mb-2">动作提醒</div>
+        <div class="flex items-center justify-around">
+          <div class="text-center">
+            <div class="text-xs font-medium text-[#FF8C42]"><i class="fas fa-sun text-[12px] mr-1"></i>08:30</div>
+            <div class="text-[10px] text-gray-500">早集合</div>
+           </div>
+           <div class="text-[10px] text-gray-300">→</div>
+           <div class="text-center">
+             <div class="text-xs font-medium text-[#00B42A]"><i class="fas fa-utensils text-[12px] mr-1"></i>13:00</div>
+             <div class="text-[10px] text-gray-500">午复盘</div>
+           </div>
+           <div class="text-[10px] text-gray-300">→</div>
+           <div class="text-center">
+             <div class="text-xs font-medium text-[#165DFF]"><i class="fas fa-moon text-[12px] mr-1"></i>18:00</div>
+             <div class="text-[10px] text-gray-500">晚复盘</div>
+          </div>
+        </div>
+      </div>
+      <!-- 预览团队 -->
+      <div class="mt-3 flex items-center gap-2">
+        <div class="w-8 h-8 bg-[#165DFF] rounded-full flex items-center justify-center">
+          <span class="text-white text-xs font-bold">张</span>
+        </div>
+        <div>
+          <div class="text-xs font-medium text-gray-800">张三</div>
+          <div class="text-[10px] text-gray-500">操盘手</div>
+        </div>
+        <div class="ml-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+          <i class="fas fa-plus text-gray-400 text-xs"></i>
+        </div>
+        <div>
+          <div class="text-xs text-gray-800 font-medium">李四五</div>
+          <div class="text-[10px] text-gray-500">教练员</div>
+        </div>
+      </div>
+      <!-- 提示 -->
+      <div class="mt-4 bg-[#FFF0F0] rounded-lg px-3 py-2 flex items-start gap-2">
+        <i class="fas fa-triangle-exclamation text-[#FF4D4F] text-xs mt-0.5"></i>
+        <span class="text-[10px] text-[#00B42A]"><i class="fas fa-check-circle text-[12px] mr-1"></i>教练员已选择：李四五，提交后可直接启动活动</span>
+      </div>
+      <!-- 按钮 -->
+      <div class="flex gap-3 mt-5">
+        <button onclick="closeModal('previewModal')" class="flex-1 py-2.5 text-sm text-gray-600 bg-gray-100 rounded-lg action-btn">返回修改</button>
+        <button onclick="closeModal('previewModal')" class="flex-1 py-2.5 text-sm text-white bg-[#165DFF] rounded-lg action-btn font-medium">确认提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(id) {
+    document.getElementById(id).classList.remove('modal-hidden');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.add('modal-hidden');
+  }
+  document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) {
+        overlay.classList.add('modal-hidden');
+      }
+    });
+  });
+  /* 胶囊选择 */
+  document.querySelectorAll('.capsule-group').forEach(function(group) {
+    group.querySelectorAll('.capsule').forEach(function(cap) {
+      cap.addEventListener('click', function() {
+        group.querySelectorAll('.capsule').forEach(function(c) { c.classList.remove('active'); });
+        this.classList.add('active');
+      });
+    });
+  });
+  /* 移除成员 */
+  function removeMember(btn) {
+    var pill = btn.closest('.flex.items-center.gap-1\\.5');
+    if (pill) {
+      pill.style.transition = 'opacity 0.2s, transform 0.2s';
+      pill.style.opacity = '0';
+      pill.style.transform = 'scale(0.8)';
+      setTimeout(function() { pill.remove(); updateTeamSummary(); }, 200);
+    }
+  }
+  /* 移除小组 */
+  function removeGroup(groupId) {
+    var card = document.getElementById(groupId);
+    if (card) {
+      card.style.transition = 'opacity 0.25s, max-height 0.3s';
+      card.style.opacity = '0';
+      card.style.maxHeight = '0';
+      card.style.overflow = 'hidden';
+      setTimeout(function() { card.remove(); renumberGroups(); updateTeamSummary(); }, 300);
+    }
+  }
+  /* 重新编号小组 */
+  function renumberGroups() {
+    var groups = document.querySelectorAll('.group-card');
+    groups.forEach(function(g, i) {
+      var badge = g.querySelector('.w-5.h-5 span');
+      if (badge) badge.textContent = (i + 1);
+      var name = g.querySelector('.text-xs.font-medium');
+      if (name) name.textContent = '第' + (i + 1) + '组';
+    });
+  }
+  /* 更新团队汇总 */
+  function updateTeamSummary() {
+    var groups = document.querySelectorAll('.group-card');
+    var totalPeople = 0;
+    groups.forEach(function(g) {
+      var members = g.querySelectorAll('.flex.items-center.gap-1\\.5.bg-white');
+      totalPeople += members.length;
+    });
+    var summary = document.getElementById('teamSummary');
+    if (summary) summary.textContent = groups.length + '组 · ' + totalPeople + '人';
+  }
+  /* 成员搜索过滤 */
+  function filterMembers(keyword) {
+    var labels = document.querySelectorAll('#memberList label');
+    keyword = keyword.toLowerCase();
+    labels.forEach(function(label) {
+      var text = label.textContent.toLowerCase();
+      label.style.display = text.indexOf(keyword) >= 0 ? '' : 'none';
+    });
+  }
+
+  /* 各组已有成员映射 */
+  var GROUP_MEMBERS = {
+    group1: ['周明', '刘芳', '陈刚'],
+    group2: ['赵静', '孙磊', '吴婷']
+  };
+
+  /* 组号中文映射 */
+  var GROUP_LABEL = {
+    group1: '第1组',
+    group2: '第2组'
+  };
+
+  /* 打开添加成员弹窗，根据当前组动态设置选中/禁用/已在组提示 */
+  function openAddMemberModal(groupId) {
+    var labels = document.querySelectorAll('#memberList label[data-member]');
+    labels.forEach(function(label) {
+      var name = label.getAttribute('data-member');
+      var cb = label.querySelector('input[type="checkbox"]');
+      var hint = label.querySelector('.member-group-hint');
+      if (!cb || !hint) return;
+
+      // 先重置
+      cb.checked = false;
+      cb.disabled = false;
+      cb.style.opacity = '';
+      hint.textContent = '';
+      label.style.opacity = '';
+      label.classList.remove('member-in-other-group');
+
+      // 判断该成员在哪个组
+      var inGroup = null;
+      for (var gid in GROUP_MEMBERS) {
+        if (GROUP_MEMBERS[gid].indexOf(name) >= 0) {
+          inGroup = gid;
+          break;
+        }
+      }
+
+      if (inGroup) {
+        // 该成员已在某组
+        cb.checked = true;
+        hint.textContent = '已在：' + GROUP_LABEL[inGroup];
+        if (inGroup === groupId) {
+          // 在当前组：可反选
+          cb.disabled = false;
+        } else {
+          // 在其他组：不可修改，灰色
+          cb.disabled = true;
+          label.classList.add('member-in-other-group');
+        }
+      }
+    });
+
+    // 更新已选人数
+    updateMemberSelectedCount();
+    openModal('addMemberModal');
+  }
+
+  /* 更新已选人数提示 */
+  function updateMemberSelectedCount() {
+    var checked = document.querySelectorAll('#memberList label input[type="checkbox"]:checked');
+    var hintEl = document.querySelector('#memberList .bg-\\[\\#F0F4FF\\] strong');
+    if (hintEl) hintEl.textContent = checked.length;
+  }
+
+  /* 弹窗内checkbox变化时更新已选人数 */
+  document.querySelectorAll('#memberList label input[type="checkbox"]').forEach(function(cb) {
+    cb.addEventListener('change', updateMemberSelectedCount);
+  });
+
+
+  /* ========== 步骤切换逻辑 ========== */
+  var currentStep = 1;
+  var totalSteps = 3;
+
+  function goToStep(step) {
+    if (step < 1 || step > totalSteps) return;
+    // 只允许跳转到已完成的步骤或当前步骤的下一步
+    if (step > currentStep + 1) return;
+    currentStep = step;
+    renderStepUI();
+  }
+
+  function nextStep() {
+    if (currentStep < totalSteps) {
+      currentStep++;
+      renderStepUI();
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 1) {
+      currentStep--;
+      renderStepUI();
+    }
+  }
+
+  function checkStep1Validity() {
+    var nameInput = document.querySelector('.step-content[data-step="1"] .form-row .value input');
+    var nextBtn = document.getElementById('nextBtn');
+    if (currentStep === 1 && nameInput && !nameInput.value.trim()) {
+      nextBtn.classList.add('btn-primary-disabled');
+      nextBtn.classList.remove('text-white', 'bg-[#165DFF]');
+    } else {
+      nextBtn.classList.remove('btn-primary-disabled');
+      nextBtn.classList.add('text-white', 'bg-[#165DFF]');
+    }
+  }
+
+  document.addEventListener('input', function(e) {
+    if (currentStep === 1) checkStep1Validity();
+  });
+
+  function renderStepUI() {
+    checkStep1Validity();
+
+    // 切换内容区
+    document.querySelectorAll('.step-content').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    var target = document.querySelector('.step-content[data-step="' + currentStep + '"]');
+    if (target) target.classList.add('active');
+
+    // 更新步骤条
+    var dots = document.querySelectorAll('#stepBar .step-dot');
+    dots.forEach(function(dot, i) {
+      var s = i + 1;
+      dot.className = 'step-dot';
+      if (s < currentStep) {
+        dot.classList.add('done');
+        dot.innerHTML = '<i class="fas fa-check text-[12px]"></i>';
+      } else if (s === currentStep) {
+        dot.classList.add('active');
+        dot.textContent = s;
+      } else {
+        dot.classList.add('pending');
+        dot.textContent = s;
+      }
+    });
+
+    // 更新连接线
+    var line1 = document.getElementById('line1');
+    var line2 = document.getElementById('line2');
+    line1.className = 'step-line' + (currentStep > 1 ? ' done' : '');
+    line2.className = 'step-line' + (currentStep > 2 ? ' done' : '');
+
+    // 更新步骤标签文字
+    var labels = document.querySelectorAll('.step-label');
+    labels.forEach(function(label, i) {
+      var s = i + 1;
+      if (s <= currentStep) {
+        label.className = 'step-label text-white font-medium';
+      } else {
+        label.className = 'step-label text-white/50';
+      }
+    });
+
+    // 更新底部按钮
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    var submitBtn = document.getElementById('submitBtn');
+    var draftBtn = document.getElementById('draftBtn');
+
+    prevBtn.style.display = currentStep > 1 ? '' : 'none';
+    nextBtn.style.display = currentStep < totalSteps ? '' : 'none';
+    submitBtn.style.display = currentStep === totalSteps ? '' : 'none';
+    draftBtn.style.display = ''; // 草稿按钮始终显示
+
+    // 滚动到顶部
+    document.querySelector('.content-scroll').scrollTop = 0;
+
+    // 步骤3时填充预览目标数据
+    if (currentStep === 3) fillPreviewTargets();
+  }
+
+  /* ========== 预览目标数据填充 ========== */
+  var TARGET_KEY_MAP = [
+    { key: 'increment', id: 'prevIncrement' },
+    { key: 'stock', id: 'prevStock' },
+    { key: 'visit', id: 'prevVisit' },
+    { key: 'opportunity', id: 'prevOpportunity' },
+    { key: 'call', id: 'prevCall' },
+    { key: 'wxfan', id: 'prevWxfan' },
+    { key: 'install', id: 'prevInstall' }
+  ];
+  var TARGET_MODE_NAMES = { total: '活动总目标', daily: '按日目标', group: '按组/人目标' };
+
+  function fillPreviewTargets() {
+    var modeLabel = document.getElementById('previewTargetMode');
+    if (modeLabel) modeLabel.textContent = TARGET_MODE_NAMES[currentTargetMode] || '活动总目标';
+
+    var totals = {};
+    var hasValue = false;
+    if (currentTargetMode === 'total') {
+      document.querySelectorAll('.total-input').forEach(function(inp) {
+        var v = parseFloat(inp.value) || 0;
+        if (v > 0) hasValue = true;
+        totals[inp.dataset.key] = (totals[inp.dataset.key] || 0) + v;
+      });
+    } else if (currentTargetMode === 'daily') {
+      document.querySelectorAll('.daily-input').forEach(function(inp) {
+        var v = parseFloat(inp.value) || 0;
+        if (v > 0) hasValue = true;
+        totals[inp.dataset.key] = (totals[inp.dataset.key] || 0) + v * activityDays;
+      });
+    } else if (currentTargetMode === 'group') {
+      // 按组/人目标：从所有成员输入汇总
+      document.querySelectorAll('.grp-input').forEach(function(inp) {
+        var v = parseFloat(inp.value) || 0;
+        if (v > 0) hasValue = true;
+        totals[inp.dataset.key] = (totals[inp.dataset.key] || 0) + v;
+      });
+    }
+
+    TARGET_KEY_MAP.forEach(function(m) {
+      var el = document.getElementById(m.id);
+      if (el) el.textContent = (hasValue && totals[m.key]) ? totals[m.key] : '--';
+    });
+
+    // 按组/人目标的分组详情
+    var detailEl = document.getElementById('previewGroupDetail');
+    if (!detailEl) return;
+    if (currentTargetMode === 'group') {
+      detailEl.style.display = '';
+      var html = '<div class="text-[10px] text-gray-500 font-medium mb-1.5">分组/人明细</div>';
+      var groups = document.querySelectorAll('.group-card');
+      groups.forEach(function(g, i) {
+        var gid = g.id || ('group' + (i + 1));
+        var storeName = getGroupStoreName(gid);
+        var members = getGroupMembers(gid);
+        var grpVals = {};
+        GROUP_TARGET_FIELDS.forEach(function(f) { grpVals[f.key] = 0; });
+
+        // 计算组汇总（从所有成员输入）
+        members.forEach(function(m, mi) {
+          var mInputs = document.querySelectorAll('.grp-input[data-grp="' + gid + '"][data-midx="' + mi + '"]');
+          mInputs.forEach(function(inp) { grpVals[inp.dataset.key] += parseFloat(inp.value) || 0; });
+        });
+
+        var hasGrpVal = Object.keys(grpVals).some(function(k) { return grpVals[k] > 0; });
+        html += '<div class="mb-2 bg-white rounded border border-[#EEF0F5] overflow-hidden">';
+        html += '<div class="flex items-center justify-between px-2 py-1.5 bg-[#F8FAFF] border-b border-[#EEF0F5]">';
+        html += '<div class="flex items-center gap-1.5"><span class="w-4 h-4 bg-[#00B42A] rounded text-white text-[9px] flex items-center justify-center font-bold">' + (i + 1) + '</span><span class="text-[11px] text-gray-700 font-medium">第' + (i + 1) + '组</span>';
+        if (storeName) html += '<span class="text-[10px] text-gray-400">' + storeName + '</span>';
+        html += '</div>';
+        html += '<div class="flex items-center gap-1.5 text-[9px]">';
+        if (grpVals.increment) html += '<span class="text-[#FF8C42]">' + grpVals.increment + '增量</span>';
+        if (grpVals.stock) html += '<span class="text-[#00B42A]">' + grpVals.stock + '存量</span>';
+        if (!hasGrpVal) html += '<span class="text-gray-300">未设置</span>';
+        html += '</div></div>';
+
+        // 每个成员
+        members.forEach(function(m, mi) {
+          var color = MEMBER_COLORS[mi % MEMBER_COLORS.length];
+          var mInputs = document.querySelectorAll('.grp-input[data-grp="' + gid + '"][data-midx="' + mi + '"]');
+          var mVals = {};
+          mInputs.forEach(function(inp) { mVals[inp.dataset.key] = parseFloat(inp.value) || 0; });
+          var hasMVal = Object.keys(mVals).some(function(k) { return mVals[k] > 0; });
+          html += '<div class="flex items-center justify-between px-2 py-1 border-b border-[#F5F6F8] last:border-0">';
+          html += '<div class="flex items-center gap-1"><div class="w-4 h-4 rounded-full flex items-center justify-center text-white text-[8px] font-bold" style="background:' + color + '">' + m.avatar + '</div><span class="text-[10px] text-gray-700">' + m.name + '</span>';
+          if (m.isLeader) html += '<span class="text-[8px] text-[#FF8C42]">店长</span>';
+          html += '</div>';
+          html += '<div class="flex items-center gap-1.5 text-[9px]">';
+          if (mVals.increment) html += '<span class="text-[#FF8C42]">' + mVals.increment + '增量</span>';
+          if (mVals.stock) html += '<span class="text-[#00B42A]">' + mVals.stock + '存量</span>';
+          if (mVals.visit) html += '<span class="text-[#165DFF]">' + mVals.visit + '上门</span>';
+          if (mVals.opportunity) html += '<span class="text-[#7B61FF]">' + mVals.opportunity + '商机</span>';
+          if (mVals.call) html += '<span class="text-[#14C9C9]">' + mVals.call + '外呼</span>';
+          if (mVals.wxfan) html += '<span class="text-[#F77234]">' + mVals.wxfan + '吸粉</span>';
+          if (mVals.install) html += '<span class="text-[#165DFF]">' + mVals.install + '装维</span>';
+          if (!hasMVal) html += '<span class="text-gray-300">--</span>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+      });
+      detailEl.innerHTML = html;
+    } else {
+      detailEl.style.display = 'none';
+    }
+  }
+
+  // 初始化
+  renderStepUI();
+  setTimeout(function() { updateActionCount(); updatePathCount(); }, 100);
+
+  /* ========== 组织模式与活动类型联动 ========== */
+  var orgModeTypes = {
+    big: [
+      { category: '数字化场景建设', types: ['数字乡村', '智慧社区', '单元门禁'] },
+      { category: '无智改造服务', types: ['无智三改服务'] },
+      { category: '便民一键服务', types: ['医保+一键', '一户两点+一键', '家校+一键'] },
+      { category: '小区阵地营销', types: ['三千兆小区阵地营销', '中高渗小区阵地营销', '二次光改阵地营销', '低渗小区阵地营销'] },
+      { category: '商企/B端营销', types: ['G爆镇', '城区小B', '小区底商', '农村集镇小B营销'] },
+      { category: '融合联动类活动', types: ['家校村活动'] }
+    ],
+    store: [
+      { category: '数字化场景建设', types: ['数字乡村', '智慧社区', '数字校园'] },
+      { category: '无智改造服务', types: ['无智三改服务', '社区无智'] },
+      { category: '便民一键服务', types: ['家校+一键', '医保+一键'] },
+      { category: '小区阵地营销', types: ['二次光改阵地营销', '低渗小区阵地营销', '三千兆小区阵地营销', '中高渗小区阵地营销'] },
+      { category: '商企/B端营销', types: ['G爆镇', '农村集镇小B营销', '城区小B', '小区底商'] },
+      { category: '融合联动类活动', types: ['家校村活动'] }
+    ],
+    position: [
+      { category: '数字化场景建设', types: ['数字乡村', '小区慧眼', '单元门禁', '智慧社区', '数字校园'] },
+      { category: '无智改造服务', types: ['无智三改服务'] },
+      { category: '便民一键服务', types: ['医保+一键', '一户两点+一键', '家校+一键'] },
+      { category: '小区阵地营销', types: ['低渗小区阵地营销', '三千兆小区阵地营销', '二次光改阵地营销', '中高渗小区阵地营销'] },
+      { category: '商企/B端营销', types: ['农村集镇小B营销', '城区小B', 'G爆镇', '小区底商'] },
+      { category: '融合联动类活动', types: ['家校村活动'] }
+    ]
+  };
+  var orgModeNames = { big: '大兵团', store: '门店常态化', position: '四级阵地' };
+
+  function selectOrgMode(mode) {
+    var tabIds = { big: 'orgTabBig', store: 'orgTabStore', position: 'orgTabPosition' };
+    Object.keys(tabIds).forEach(function(key) {
+      var el = document.getElementById(tabIds[key]);
+      if (key === mode) {
+        el.classList.add('active');
+      } else {
+        el.classList.remove('active');
+      }
+    });
+    // 动态填充分类+胶囊
+    var group = document.getElementById('activityTypeGroup');
+    var categories = orgModeTypes[mode] || [];
+    var html = '';
+    var firstType = '';
+    categories.forEach(function(cat) {
+      html += '<div class="type-category">';
+      html += '<div class="type-category-title">' + cat.category + '</div>';
+      html += '<div class="capsule-group">';
+      cat.types.forEach(function(t, i) {
+        var isActive = (!firstType && i === 0) ? ' active' : '';
+        if (!firstType) firstType = t;
+        html += '<div class="capsule' + isActive + '" onclick="selectActivityType(this)">' + t + '</div>';
+      });
+      html += '</div></div>';
+    });
+    group.innerHTML = html;
+    // 更新预览
+    var previewOrg = document.getElementById('previewOrgMode');
+    var previewAct = document.getElementById('previewActType');
+    if (previewOrg) previewOrg.textContent = orgModeNames[mode] || mode;
+    if (previewAct) previewAct.textContent = firstType || '';
+  }
+
+  function selectActivityType(el) {
+    document.querySelectorAll('#activityTypeGroup .capsule').forEach(function(cap) {
+      cap.classList.remove('active');
+    });
+    el.classList.add('active');
+    // 更新预览
+    var previewAct = document.getElementById('previewActType');
+    if (previewAct) previewAct.textContent = el.textContent;
+  }
+
+  /* ========== 动作提醒Tab切换 ========== */
+  var currentActionTab = 'once';
+  function switchActionTab(tab) {
+    currentActionTab = tab;
+    var tabs = [
+      { id: 'actionTabOnce', key: 'once' },
+      { id: 'actionTabRepeat', key: 'repeat' },
+      { id: 'actionTabRealtime', key: 'realtime' }
+    ];
+    tabs.forEach(function(t) {
+      var el = document.getElementById(t.id);
+      if (t.key === tab) {
+        el.className = 'px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-[#165DFF] text-[#165DFF] font-semibold';
+      } else {
+        el.className = 'px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-500';
+      }
+    });
+    document.getElementById('actionOnceList').style.display = tab === 'once' ? '' : 'none';
+    document.getElementById('actionRepeatList').style.display = tab === 'repeat' ? '' : 'none';
+    document.getElementById('actionRealtimeList').style.display = tab === 'realtime' ? '' : 'none';
+  }
+
+  /* ========== 提醒路径标签切换 ========== */
+  function switchPathTab(tab) {
+    var mustEl = document.getElementById('pathTabMust');
+    var extraEl = document.getElementById('pathTabExtra');
+    if (tab === 'must') {
+      mustEl.className = 'px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-[#165DFF] text-[#165DFF] font-semibold';
+      extraEl.className = 'px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-500';
+    } else {
+      extraEl.className = 'px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-[#165DFF] text-[#165DFF] font-semibold';
+      mustEl.className = 'px-3 pb-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-500';
+    }
+    document.getElementById('pathMustSection').style.display = tab === 'must' ? '' : 'none';
+    document.getElementById('pathExtraSection').style.display = tab === 'extra' ? '' : 'none';
+  }
+
+  /* ========== 动作提醒数量更新 ========== */
+  function updateActionCount() {
+    var once = document.getElementById('actionOnceList').querySelectorAll('.name').length;
+    var repeat = document.getElementById('actionRepeatList').querySelectorAll('.name').length;
+    var realtime = document.getElementById('actionRealtimeList').querySelectorAll('.name').length;
+    // subtract add buttons' labels
+    var total = once + repeat + realtime;
+    document.getElementById('actionCount').textContent = total + '个提醒（单次' + once + ' / 多次' + repeat + ' / 实时' + realtime + '）';
+  }
+
+  /* ========== 提醒路径数量更新 ========== */
+  function updatePathCount() {
+    // 必选1条 + 辅助1条（如果选了非"不启用"）
+    var activeExtra = document.querySelector('#pushChannelExtra .capsule.active');
+    var extraCount = (activeExtra && activeExtra.dataset.channel !== 'none') ? 1 : 0;
+    var total = 1 + extraCount;
+    document.getElementById('pathCount').textContent = '共' + total + '条路径';
+  }
+
+  /* ========== 提醒路径切换 ========== */
+  var activityDays = 4; // 活动天数
+
+  var currentTargetMode = 'total';
+
+  function switchTargetMode(mode) {
+    currentTargetMode = mode;
+    var modeNames = { total: '活动总目标', daily: '按日目标', group: '按组/人目标' };
+    var modeIcons = { total: 'fa-flag-checkered', daily: 'fa-calendar-day', group: 'fa-users' };
+    var label = document.getElementById('targetModeLabel');
+    if (label) label.innerHTML = '<i class="fas ' + modeIcons[mode] + ' text-[12px] mr-1"></i>' + modeNames[mode];
+    // 高亮下拉选项
+    var items = document.querySelectorAll('#targetModeDropdown > .py-1 > div');
+    items.forEach(function(item) {
+      var text = item.textContent.trim();
+      if (text === modeNames[mode]) {
+        item.className = 'px-3 py-2 text-[12px] text-[#165DFF] bg-[#F0F4FF] cursor-pointer font-medium';
+      } else {
+        item.className = 'px-3 py-2 text-[12px] text-gray-700 hover:bg-[#F0F4FF] cursor-pointer';
+      }
+    });
+    document.getElementById('targetModeDropdown').classList.add('hidden');
+    document.getElementById('dailyTargetSection').style.display = mode === 'daily' ? '' : 'none';
+    document.getElementById('totalTargetSection').style.display = mode === 'total' ? '' : 'none';
+    document.getElementById('groupTargetSection').style.display = mode === 'group' ? '' : 'none';
+    if (mode === 'group') renderGroupTargets();
+  }
+
+  function toggleTargetModeDropdown() {
+    document.getElementById('targetModeDropdown').classList.toggle('hidden');
+  }
+  // 点击外部关闭下拉
+  document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('targetModeDropdownWrap');
+    if (wrap && !wrap.contains(e.target)) {
+      document.getElementById('targetModeDropdown').classList.add('hidden');
+    }
+  });
+
+  /* 按组目标 - 动态渲染每组的目标输入 */
+  var GROUP_TARGET_FIELDS = [
+    { key: 'increment', label: '增量目标', icon: 'fa-arrow-trend-up', color: '#FF8C42', unit: '户' },
+    { key: 'stock', label: '存量目标', icon: 'fa-database', color: '#00B42A', unit: '户' },
+    { key: 'visit', label: '上门目标', icon: 'fa-walking', color: '#165DFF', unit: '户' },
+    { key: 'opportunity', label: '商机目标', icon: 'fa-lightbulb', color: '#7B61FF', unit: '户' },
+    { key: 'call', label: '外呼目标', icon: 'fa-phone', color: '#14C9C9', unit: '通' },
+    { key: 'wxfan', label: '企微吸粉目标', icon: 'fa-user-plus', color: '#F77234', unit: '人' },
+    { key: 'install', label: '协同装维目标', icon: 'fa-screwdriver-wrench', color: '#165DFF', unit: '单' }
+  ];
+
+  /* 组门店名映射（与团队配置卡片同步） */
+  var GROUP_STORE_MAP = {
+    group1: '飞鸿@长沙市商圈飞鸿步行街南门口专营店',
+    group2: '飞鸿@长沙市商圈飞鸿步行街南门口专营店'
+  };
+
+  function getGroupStoreName(groupId) {
+    // 先从映射取，再从DOM取团队配置中对应的门店
+    var card = document.getElementById(groupId);
+    if (card) {
+      var storeSpan = card.querySelector('.text-\\[10px\\].text-gray-400');
+      if (storeSpan) return storeSpan.textContent.trim();
+    }
+    return GROUP_STORE_MAP[groupId] || '';
+  }
+
+  /* 成员颜色表 */
+  var MEMBER_COLORS = ['#FF8C42','#165DFF','#00B42A','#7B61FF','#14C9C9','#F77234','#FF4D4F','#0FC6C2'];
+
+  /* 从团队配置卡片中提取成员列表 */
+  function getGroupMembers(groupId) {
+    var card = document.getElementById(groupId);
+    if (!card) return [];
+    var members = [];
+    var pills = card.querySelectorAll('.flex.items-center.gap-1\\.5.bg-white');
+    pills.forEach(function(pill) {
+      var nameEl = pill.querySelector('.text-\\[12px\\].text-gray-700');
+      var leaderEl = pill.querySelector('.text-\\[10px\\].text-\\[\\#FF8C42\\]');
+      var avatarEl = pill.querySelector('.w-5.h-5 span');
+      var name = nameEl ? nameEl.textContent.trim() : '';
+      var isLeader = !!leaderEl;
+      var avatar = avatarEl ? avatarEl.textContent.trim() : name.charAt(0);
+      if (name) members.push({ name: name, avatar: avatar, isLeader: isLeader, id: name });
+    });
+    return members;
+  }
+
+  /* 记住每组当前选中的成员索引 */
+  var _grpActiveMember = {};
+
+  function renderGroupTargets() {
+    var container = document.getElementById('groupTargetList');
+    if (!container) return;
+    var groups = document.querySelectorAll('.group-card');
+    if (groups.length === 0) {
+      container.innerHTML = '<div class="px-4 py-6 text-center"><i class="fas fa-users-slash text-gray-300 text-2xl mb-2"></i><div class="text-xs text-gray-400">暂无小组，请先在团队配置中添加小组</div></div>';
+      calcGroupTotal();
+      return;
+    }
+    var html = '';
+    groups.forEach(function(g, i) {
+      var groupId = g.id || ('group' + (i + 1));
+      var storeName = getGroupStoreName(groupId);
+      var members = getGroupMembers(groupId);
+      var activeIdx = _grpActiveMember[groupId] || 0;
+      if (activeIdx >= members.length) activeIdx = 0;
+
+      html += '<div class="mx-4 mb-2 bg-white border border-[#E0E5EE] rounded-lg overflow-hidden" data-grp="' + groupId + '">';
+      // 组头
+      html += '<div class="flex items-center justify-between px-3 py-2 bg-[#F8FAFF] border-b border-[#EEF0F5] cursor-pointer" onclick="toggleGroupTarget(this)">';
+      html += '<div class="flex items-center gap-2">';
+      html += '<div class="w-5 h-5 bg-[#00B42A] rounded flex items-center justify-center"><span class="text-white text-[12px] font-bold">' + (i + 1) + '</span></div>';
+      html += '<span class="text-xs font-medium text-gray-800">第' + (i + 1) + '组</span>';
+      if (storeName) html += '<span class="text-[10px] text-gray-400">' + storeName + '</span>';
+      html += '</div>';
+      html += '<div class="flex items-center gap-1.5">';
+      html += '<span class="text-[10px] text-[#00B42A] font-medium grp-subtotal" id="grpSub' + groupId + '">0户</span>';
+      html += '<i class="fas fa-chevron-down text-gray-400 text-[10px] transition-transform"></i>';
+      html += '</div></div>';
+
+      // 组内body
+      html += '<div class="grp-target-body">';
+
+      // 成员切换栏
+      if (members.length > 0) {
+        html += '<div class="px-3 pt-2 pb-1 flex gap-1.5 overflow-x-auto" style="scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
+        members.forEach(function(m, mi) {
+          var color = MEMBER_COLORS[mi % MEMBER_COLORS.length];
+          var isActive = mi === activeIdx;
+          html += '<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded-full cursor-pointer text-[11px] border transition-all ' +
+            (isActive ? 'bg-white border-[#165DFF] shadow-sm' : 'bg-[#F8FAFF] border-transparent') +
+            '" onclick="switchGrpMember(\'' + groupId + '\',' + mi + ')" style="' + (isActive ? '' : '') + '">';
+          html += '<div class="w-4 h-4 rounded-full flex items-center justify-center text-white text-[9px] font-bold" style="background:' + color + '">' + m.avatar + '</div>';
+          html += '<span class="' + (isActive ? 'text-[#165DFF] font-medium' : 'text-gray-500') + '">' + m.name + '</span>';
+          if (m.isLeader) html += '<span class="text-[8px] text-[#FF8C42] bg-[#FFF3E8] px-1 rounded">店长</span>';
+          html += '<span class="text-[8px] ' + (isActive ? 'text-[#165DFF]' : 'text-gray-300') + ' grp-member-sum" id="grpMS_' + groupId + '_' + mi + '"></span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+
+      // 所有成员的目标输入（只显示当前选中成员，其余隐藏）
+      if (members.length > 0) {
+        members.forEach(function(m, mi) {
+          var isActive = mi === activeIdx;
+          html += '<div class="px-3 py-1.5 space-y-1 grp-member-fields" id="grpMF_' + groupId + '_' + mi + '" style="display:' + (isActive ? '' : 'none') + '">';
+          GROUP_TARGET_FIELDS.forEach(function(f) {
+            html += '<div class="flex items-center justify-between">';
+            html += '<div class="flex items-center gap-1"><i class="fas ' + f.icon + ' text-[11px]" style="color:' + f.color + '"></i><span class="text-[11px] text-gray-600">' + f.label + '</span></div>';
+            html += '<div class="flex items-center gap-1"><input type="number" placeholder="0" class="grp-input w-14 h-6 text-right text-xs border border-[#E0E5EE] rounded px-1.5 focus:outline-none focus:border-[#165DFF]" data-grp="' + groupId + '" data-member="' + m.id + '" data-midx="' + mi + '" data-key="' + f.key + '" oninput="calcGroupTotal()"><span class="text-[10px] text-gray-400 w-5">' + f.unit + '</span></div>';
+            html += '</div>';
+          });
+          html += '</div>';
+        });
+      } else {
+        html += '<div class="px-3 py-3 text-center text-[10px] text-gray-400">该组暂无成员</div>';
+      }
+
+      // 组级汇总（从成员自动加总）
+      html += '<div class="mx-3 mb-2 mt-1 bg-[#F0FFF4] rounded-lg px-3 py-2">';
+      html += '<div class="text-[10px] text-gray-500 font-medium mb-1"><i class="fas fa-layer-group text-[12px] mr-1"></i>组级汇总（成员合计）</div>';
+      html += '<div class="grid grid-cols-4 text-center gap-0.5 grp-group-summary" id="grpGS_' + groupId + '">';
+      GROUP_TARGET_FIELDS.forEach(function(f) {
+        html += '<div><div class="text-[11px] font-bold grp-gs-val" style="color:' + f.color + '" data-gkey="' + f.key + '">--</div><div class="text-[9px] text-gray-400">' + f.label.replace('目标','') + '</div></div>';
+      });
+      html += '</div></div>';
+
+      html += '</div></div>'; // body + card
+    });
+    container.innerHTML = html;
+    calcGroupTotal();
+  }
+
+  function switchGrpMember(groupId, memberIdx) {
+    _grpActiveMember[groupId] = memberIdx;
+    // 隐藏该组所有成员字段区域，显示选中的
+    var allFields = document.querySelectorAll('[id^="grpMF_' + groupId + '_"]');
+    allFields.forEach(function(el) { el.style.display = 'none'; });
+    var activeField = document.getElementById('grpMF_' + groupId + '_' + memberIdx);
+    if (activeField) activeField.style.display = '';
+    // 更新成员tab样式
+    var grpCard = document.querySelector('[data-grp="' + groupId + '"]');
+    if (grpCard) {
+      var tabs = grpCard.querySelectorAll('.overflow-x-auto > div');
+      tabs.forEach(function(tab, ti) {
+        if (ti === memberIdx) {
+          tab.className = tab.className.replace('bg-[#F8FAFF] border-transparent', 'bg-white border-[#165DFF] shadow-sm');
+          var nameSpan = tab.querySelector('span:not(.text-\\[8px\\])');
+          if (nameSpan) { nameSpan.className = 'text-[#165DFF] font-medium'; }
+        } else {
+          tab.className = tab.className.replace('bg-white border-[#165DFF] shadow-sm', 'bg-[#F8FAFF] border-transparent');
+          var nameSpan2 = tab.querySelector('span[class*="text-\\[#165DFF\\]"]');
+          if (nameSpan2) { nameSpan2.className = 'text-gray-500'; }
+        }
+      });
+    }
+  }
+
+  function toggleGroupTarget(headerEl) {
+    var body = headerEl.nextElementSibling;
+    var arrow = headerEl.querySelector('.fa-chevron-down');
+    if (body.style.display === 'none') {
+      body.style.display = '';
+      if (arrow) arrow.style.transform = '';
+    } else {
+      body.style.display = 'none';
+      if (arrow) arrow.style.transform = 'rotate(-90deg)';
+    }
+  }
+
+  function calcGroupTotal() {
+    var actTotals = {};
+    GROUP_TARGET_FIELDS.forEach(function(f) { actTotals[f.key] = 0; });
+    var hasValue = false;
+
+    // 按组汇总
+    var groups = document.querySelectorAll('.group-card');
+    groups.forEach(function(g, i) {
+      var groupId = g.id || ('group' + (i + 1));
+      var grpTotals = {};
+      GROUP_TARGET_FIELDS.forEach(function(f) { grpTotals[f.key] = 0; });
+
+      // 1) 先统计非当前显示成员的数据（保存在DOM中不可见但仍在的input）
+      // 所有 .grp-input 都在DOM中，包括当前显示的成员
+      var inputs = document.querySelectorAll('.grp-input[data-grp="' + groupId + '"]');
+      inputs.forEach(function(inp) {
+        var val = parseFloat(inp.value) || 0;
+        if (val > 0) hasValue = true;
+        grpTotals[inp.dataset.key] += val;
+      });
+
+      // 组内汇总
+      var gsContainer = document.getElementById('grpGS_' + groupId);
+      if (gsContainer) {
+        var grpHasVal = Object.keys(grpTotals).some(function(k) { return grpTotals[k] > 0; });
+        gsContainer.querySelectorAll('.grp-gs-val').forEach(function(el) {
+          var k = el.dataset.gkey;
+          el.textContent = (grpHasVal && grpTotals[k]) ? grpTotals[k] : '--';
+        });
+      }
+
+      // 组小计
+      var sub = (grpTotals.increment || 0) + (grpTotals.stock || 0);
+      var subEl = document.getElementById('grpSub' + groupId);
+      if (subEl) subEl.textContent = sub > 0 ? sub + '户' : '0户';
+
+      // 组员小计标签
+      var members = getGroupMembers(groupId);
+      members.forEach(function(m, mi) {
+        var mTotal = 0;
+        var mInputs = document.querySelectorAll('.grp-input[data-grp="' + groupId + '"][data-midx="' + mi + '"]');
+        mInputs.forEach(function(inp) {
+          var v = parseFloat(inp.value) || 0;
+          if (inp.dataset.key === 'increment' || inp.dataset.key === 'stock') mTotal += v;
+        });
+        var msEl = document.getElementById('grpMS_' + groupId + '_' + mi);
+        if (msEl) msEl.textContent = mTotal > 0 ? mTotal + '户' : '';
+      });
+
+      // 累加到活动总目标
+      GROUP_TARGET_FIELDS.forEach(function(f) { actTotals[f.key] += grpTotals[f.key]; });
+    });
+
+    // 更新活动总汇总区域
+    GROUP_TARGET_FIELDS.forEach(function(f) {
+      var el = document.getElementById('grpTotal' + f.key.charAt(0).toUpperCase() + f.key.slice(1));
+      if (el) el.textContent = (hasValue && actTotals[f.key]) ? actTotals[f.key] : '--';
+    });
+  }
+
+  function calcTotal() {
+    var keys = ['increment','stock','visit','opportunity','call','wxfan','install'];
+    keys.forEach(function(key) {
+      var inputs = document.querySelectorAll('.daily-input[data-key="' + key + '"]');
+      var val = parseFloat(inputs[0].value) || 0;
+      var total = val * activityDays;
+      var el = document.getElementById('total' + key.charAt(0).toUpperCase() + key.slice(1));
+      if (el) el.textContent = val > 0 ? total : '--';
+    });
+  }
+
+  function calcDaily() {
+    var keys = ['increment','stock','visit','opportunity','call','wxfan','install'];
+    keys.forEach(function(key) {
+      var inputs = document.querySelectorAll('.total-input[data-key="' + key + '"]');
+      var val = parseFloat(inputs[0].value) || 0;
+      var daily = val > 0 ? (val / activityDays).toFixed(1) : 0;
+      var el = document.getElementById('daily' + key.charAt(0).toUpperCase() + key.slice(1));
+      if (el) el.textContent = val > 0 ? daily : '--';
+    });
+  }
+  function switchPushChannel(channel) {
+    // 切换辅助通道胶囊选中态
+    document.querySelectorAll('#pushChannelExtra .capsule').forEach(function(cap) {
+      cap.classList.remove('active');
+      if (cap.dataset.channel === channel) cap.classList.add('active');
+    });
+    // 切换内容区
+    var showAuto = channel === 'auto';
+    var showExist = channel === 'exist';
+    var showWebhook = channel === 'webhook';
+    document.getElementById('channelAuto').style.display = showAuto ? '' : 'none';
+    document.getElementById('channelExist').style.display = showExist ? '' : 'none';
+    document.getElementById('channelWebhook').style.display = showWebhook ? '' : 'none';
+    updatePathCount();
+  }
+
+  /* ========== 动作提醒管理 ========== */
+  var actionColors = [
+    {bg:'#FFF3E8', color:'#FF8C42'}, {bg:'#E8F8EE', color:'#00B42A'},
+    {bg:'#E8F0FF', color:'#165DFF'}, {bg:'#F0ECFF', color:'#7B61FF'},
+    {bg:'#FFF0F0', color:'#FF4D4F'}, {bg:'#E8F8F8', color:'#0FC6C2'}
+  ];
+  var actionIcons = ['fa-bolt','fa-flag','fa-star','fa-bell','fa-bullhorn','fa-circle-check'];
+
+  function removeAction(btn) {
+    var row = btn.closest('.action-item');
+    if (row) {
+      row.style.transition = 'opacity 0.2s, max-height 0.3s';
+      row.style.opacity = '0';
+      row.style.maxHeight = '0';
+      row.style.overflow = 'hidden';
+      setTimeout(function() { row.remove(); updateActionCount(); }, 250);
+    }
+  }
+
+  /* updateActionCount already defined above */
+
+  // 图标选择
+  var _selectedActionIcon = null;
+  function selectActionIcon(el) {
+    document.querySelectorAll('#iconSelectGroup .icon-option').forEach(function(item) {
+      item.classList.remove('border-[#165DFF]', 'shadow-md');
+      item.style.borderColor = 'transparent';
+    });
+    el.style.borderColor = el.dataset.color;
+    el.classList.add('shadow-md');
+    _selectedActionIcon = { icon: el.dataset.icon, color: el.dataset.color };
+  }
+
+  function fillQuickAction(name, desc, timeType) {
+    document.getElementById('actionNameInput').value = name;
+    document.getElementById('actionDescInput').value = desc;
+    // 高亮选中胶囊
+    document.querySelectorAll('#quickActionGroup .capsule').forEach(function(c) { c.classList.remove('active'); });
+    event.target.closest('.capsule').classList.add('active');
+    // 切换时间类型
+    var targetTtype = timeType === '全天' ? 'allday' : timeType === '按需' ? 'onneed' : timeType === '触发' ? 'onneed' : 'fixed';
+    document.querySelectorAll('#timeTypeGroup .capsule').forEach(function(b) {
+      b.classList.remove('active');
+      if (b.dataset.ttype === targetTtype) b.classList.add('active');
+    });
+    // 切换面板
+    document.getElementById('fixedTimeSection').style.display = targetTtype === 'fixed' ? '' : 'none';
+    document.getElementById('repeatTimeSection').style.display = targetTtype === 'allday' ? '' : 'none';
+  }
+
+  function selectTimeType(el) {
+    document.querySelectorAll('#timeTypeGroup .capsule').forEach(function(b) { b.classList.remove('active'); });
+    el.classList.add('active');
+    var ttype = el.dataset.ttype;
+    var fixedSection = document.getElementById('fixedTimeSection');
+    var repeatSection = document.getElementById('repeatTimeSection');
+    var triggerSection = document.getElementById('triggerDescSection');
+    if (ttype === 'fixed') {
+      fixedSection.style.display = '';
+      repeatSection.style.display = 'none';
+      triggerSection.style.display = 'none';
+    } else if (ttype === 'allday') {
+      fixedSection.style.display = 'none';
+      repeatSection.style.display = '';
+      triggerSection.style.display = 'none';
+    } else {
+      fixedSection.style.display = 'none';
+      repeatSection.style.display = 'none';
+      triggerSection.style.display = '';
+    }
+  }
+
+  function adjustInterval(delta) {
+    var input = document.getElementById('repeatInterval');
+    var val = parseInt(input.value) || 60;
+    val += delta * 10;
+    if (val < 10) val = 10;
+    if (val > 480) val = 480;
+    input.value = val;
+    updateRepeatPreview();
+  }
+
+  function updateRepeatPreview() {
+    var start = document.getElementById('repeatStart').value;
+    var end = document.getElementById('repeatEnd').value;
+    var interval = parseInt(document.getElementById('repeatInterval').value) || 60;
+    var unit = document.getElementById('repeatUnit').value;
+    var intervalMin = unit === 'hour' ? interval * 60 : interval;
+    // 计算次数
+    var startMin = parseInt(start.split(':')[0]) * 60 + parseInt(start.split(':')[1]);
+    var endMin = parseInt(end.split(':')[0]) * 60 + parseInt(end.split(':')[1]);
+    var count = Math.floor((endMin - startMin) / intervalMin) + 1;
+    if (count < 1) count = 1;
+    if (count > 50) count = 50;
+    var unitLabel = unit === 'hour' ? '小时' : '分钟';
+    document.getElementById('repeatPreview').textContent = start + '-' + end + '，每' + interval + unitLabel + '，共提醒' + count + '次';
+  }
+
+  // 绑定重复提醒参数变化
+  ['repeatStart','repeatEnd','repeatInterval','repeatUnit'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', updateRepeatPreview);
+    if (el) el.addEventListener('input', updateRepeatPreview);
+  });
+
+  function confirmAddAction() {
+    var name = document.getElementById('actionNameInput').value.trim();
+    if (!name) { document.getElementById('actionNameInput').focus(); return; }
+    var desc = document.getElementById('actionDescInput').value.trim();
+    var ttypeEl = document.querySelector('#timeTypeGroup .capsule.active');
+    var ttype = ttypeEl ? ttypeEl.dataset.ttype : 'fixed';
+
+    var timeLabel = '';
+    var repeatInfo = '';
+    if (ttype === 'fixed') {
+      timeLabel = document.getElementById('actionTimeInput').value;
+    } else if (ttype === 'allday') {
+      var start = document.getElementById('repeatStart').value;
+      var end = document.getElementById('repeatEnd').value;
+      var interval = document.getElementById('repeatInterval').value;
+      var unit = document.getElementById('repeatUnit').value;
+      var unitLabel = unit === 'hour' ? 'h' : 'min';
+      timeLabel = start + '-' + end;
+      repeatInfo = '每' + interval + unitLabel + '提醒';
+    } else {
+      timeLabel = '触发';
+    }
+
+    var allCount = document.querySelectorAll('#actionOnceList .action-item, #actionRepeatList .action-item, #actionRealtimeList .action-item').length;
+    var colorSet = actionColors[allCount % actionColors.length];
+    var icon = actionIcons[allCount % actionIcons.length];
+
+    // 根据提醒方式决定插入到哪个列表
+    var targetListId;
+    if (ttype === 'fixed') {
+      targetListId = 'actionOnceList';
+    } else if (ttype === 'allday') {
+      targetListId = 'actionRepeatList';
+    } else {
+      targetListId = 'actionRealtimeList';
+    }
+
+    var html = '<div class="sop-row action-item" style="animation:stepFadeIn 0.3s ease;">' +
+      '<div class="icon-circle" style="background:' + colorSet.bg + ';color:' + colorSet.color + ';">' +
+      '<i class="fas ' + icon + '"></i></div>' +
+      '<div class="flex-1 min-w-0"><div class="name">' + name + '</div>' +
+      '<div class="text-[10px] text-gray-400 mt-0.5">' + (desc || '自定义动作') + (repeatInfo ? ' · <span class="text-[#165DFF]">' + repeatInfo + '</span>' : '') + '</div></div>' +
+      '<div class="time"><i class="far fa-clock text-[12px]"></i> ' + timeLabel + '</div>' +
+      '<button onclick="removeAction(this)" class="text-gray-300 hover:text-[#FF4D4F] text-[12px] ml-2"><i class="fas fa-trash-can"></i></button>' +
+      '</div>';
+
+    // 插入到对应列表的"添加"按钮之前
+    var targetList = document.getElementById(targetListId);
+    var addBtn = targetList.querySelector('button[onclick="openModal(\'addActionModal\']"]');
+    if (addBtn) {
+      addBtn.closest('.px-4').insertAdjacentHTML('beforebegin', html);
+    } else {
+      targetList.insertAdjacentHTML('beforeend', html);
+    }
+    updateActionCount();
+    closeModal('addActionModal');
+    // 清空表单
+    document.getElementById('actionNameInput').value = '';
+    document.getElementById('actionDescInput').value = '';
+    document.querySelectorAll('#quickActionGroup .capsule').forEach(function(c) { c.classList.remove('active'); });
+    // 重置时间类型
+    document.querySelectorAll('#timeTypeGroup .capsule').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelector('#timeTypeGroup .capsule[data-ttype="fixed"]').classList.add('active');
+    document.getElementById('fixedTimeSection').style.display = '';
+    document.getElementById('repeatTimeSection').style.display = 'none';
+  }
+
+  /* ================================================================
+     活动小区/村弹窗逻辑
+     ================================================================ */
+  var _selectedCity = '';
+  var _selectedVillage = '';
+
+  function toggleCityDropdown() {
+    var dd = document.getElementById('cityDropdown');
+    dd.classList.toggle('hidden');
+  }
+  function selectCity(city) {
+    _selectedCity = city;
+    document.getElementById('selectedCityLabel').textContent = city;
+    document.getElementById('cityDropdown').classList.add('hidden');
+  }
+  // 点击外部关闭城市下拉
+  document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('cityDropdownWrap');
+    if (wrap && !wrap.contains(e.target)) {
+      document.getElementById('cityDropdown').classList.add('hidden');
+    }
+  });
+
+  /* 模拟小区/村数据 */
+  var VILLAGE_DATA = {
+    '长沙': [
+      { id:'v1', name:'芙蓉区·荷花园街道·荷花园社区', address:'长沙市芙蓉区荷花园街道荷花园社区7级地址' },
+      { id:'v2', name:'芙蓉区·文艺路街道·湘府社区', address:'长沙市芙蓉区文艺路街道湘府社区7级地址' },
+      { id:'v3', name:'芙蓉区·朝阳街道·朝阳社区', address:'长沙市芙蓉区朝阳街道朝阳社区7级地址' },
+      { id:'v4', name:'天心区·坡子街街道·太平街社区', address:'长沙市天心区坡子街街道太平街社区7级地址' },
+      { id:'v5', name:'天心区·裕南街街道·长坡社区', address:'长沙市天心区裕南街街道长坡社区7级地址' },
+      { id:'v6', name:'岳麓区·望月湖街道·望月湖社区', address:'长沙市岳麓区望月湖街道望月湖社区7级地址' },
+      { id:'v7', name:'开福区·四方坪街道·四方社区', address:'长沙市开福区四方坪街道四方社区7级地址' },
+      { id:'v8', name:'雨花区·砂子塘街道·砂子塘社区', address:'长沙市雨花区砂子塘街道砂子塘社区7级地址' },
+      { id:'v9', name:'望城区·高塘岭街道·高塘社区', address:'长沙市望城区高塘岭街道高塘社区7级地址' },
+      { id:'v10', name:'长沙县·星沙街道·松雅社区', address:'长沙县星沙街道松雅社区7级地址' },
+      { id:'v11', name:'浏阳市·淮川街道·城西社区', address:'浏阳市淮川街道城西社区7级地址' },
+      { id:'v12', name:'宁乡市·玉潭街道·通益社区', address:'宁乡市玉潭街道通益社区7级地址' }
+    ],
+    '株洲': [
+      { id:'v20', name:'天元区·嵩山路街道·湘银社区', address:'株洲市天元区嵩山路街道湘银社区7级地址' },
+      { id:'v21', name:'芦淞区·建设街道·建设社区', address:'株洲市芦淞区建设街道建设社区7级地址' },
+      { id:'v22', name:'荷塘区·月塘街道·石子头社区', address:'株洲市荷塘区月塘街道石子头社区7级地址' }
+    ],
+    '湘潭': [
+      { id:'v30', name:'雨湖区·云塘街道·建设社区', address:'湘潭市雨湖区云塘街道建设社区7级地址' },
+      { id:'v31', name:'岳塘区·五里堆街道·五里堆社区', address:'湘潭市岳塘区五里堆街道五里堆社区7级地址' }
+    ],
+    '衡阳': [
+      { id:'v40', name:'蒸湘区·红湘街道·红湘社区', address:'衡阳市蒸湘区红湘街道红湘社区7级地址' }
+    ],
+    '邵阳': [
+      { id:'v50', name:'双清区·东风路街道·东风路社区', address:'邵阳市双清区东风路街道东风路社区7级地址' }
+    ],
+    '岳阳': [
+      { id:'v60', name:'岳阳楼区·五里牌街道·五里牌社区', address:'岳阳市岳阳楼区五里牌街道五里牌社区7级地址' }
+    ],
+    '常德': [
+      { id:'v70', name:'武陵区·南坪街道·南坪社区', address:'常德市武陵区南坪街道南坪社区7级地址' }
+    ],
+    '张家界': [
+      { id:'v80', name:'永定区·崇文街道·崇文社区', address:'张家界市永定区崇文街道崇文社区7级地址' }
+    ],
+    '益阳': [
+      { id:'v90', name:'赫山区·会龙山街道·会龙山社区', address:'益阳市赫山区会龙山街道会龙山社区7级地址' }
+    ],
+    '郴州': [
+      { id:'va0', name:'北湖区·燕泉街道·燕泉社区', address:'郴州市北湖区燕泉街道燕泉社区7级地址' }
+    ],
+    '永州': [
+      { id:'vb0', name:'冷水滩区·梧桐街道·梧桐社区', address:'永州市冷水滩区梧桐街道梧桐社区7级地址' }
+    ],
+    '怀化': [
+      { id:'vc0', name:'鹤城区·城中街道·城中社区', address:'怀化市鹤城区城中街道城中社区7级地址' }
+    ],
+    '娄底': [
+      { id:'vd0', name:'娄星区·乐坪街道·乐坪社区', address:'娄底市娄星区乐坪街道乐坪社区7级地址' }
+    ],
+    '湘西': [
+      { id:'ve0', name:'吉首市·镇溪街道·镇溪社区', address:'湘西吉首市镇溪街道镇溪社区7级地址' }
+    ]
+  };
+
+  function searchVillage() {
+    var keyword = document.getElementById('villageSearchInput').value.trim();
+    var container = document.getElementById('villageListContainer');
+    var emptyHint = document.getElementById('villageEmptyHint');
+
+    if (!_selectedCity) {
+      container.innerHTML = '<div class="py-6 text-center text-[12px] text-[#F77234]"><i class="fas fa-exclamation-circle text-lg mb-2"></i><div>请先选择城市</div></div>';
+      return;
+    }
+
+    var list = VILLAGE_DATA[_selectedCity] || [];
+    if (keyword) {
+      list = list.filter(function(v) { return v.name.indexOf(keyword) !== -1 || v.address.indexOf(keyword) !== -1; });
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="py-6 text-center text-[12px] text-gray-400"><i class="fas fa-search text-gray-300 text-2xl mb-2"></i><div>未找到匹配的小区/村</div></div>';
+      return;
+    }
+
+    var html = '<div class="space-y-0">';
+    list.forEach(function(v) {
+      var isChecked = _selectedVillage === v.id;
+      html += '<div class="flex items-center gap-3 px-2 py-3 border-b border-[#F5F7FA] cursor-pointer hover:bg-[#F8FAFF] transition-colors' + (isChecked ? ' bg-[#F0F4FF]' : '') + '" onclick="selectVillage(\'' + v.id + '\')">';
+      html += '<div class="w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ' + (isChecked ? 'border-[#165DFF] bg-[#165DFF]' : 'border-[#D5DDEA]') + '">';
+      if (isChecked) html += '<i class="fas fa-check text-white text-[8px]"></i>';
+      html += '</div>';
+      html += '<div class="flex-1 min-w-0">';
+      html += '<div class="text-[13px] text-gray-800 font-medium truncate">' + v.name + '</div>';
+      html += '<div class="text-[10px] text-gray-400 mt-0.5 truncate">' + v.address + '</div>';
+      html += '</div></div>';
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  }
+
+  function selectVillage(id) {
+    _selectedVillage = id;
+    searchVillage(); // 重新渲染以更新选中状态
+  }
+
+  function confirmVillage() {
+    if (!_selectedVillage) {
+      // toast 提示
+      return;
+    }
+    var allVillages = [];
+    Object.keys(VILLAGE_DATA).forEach(function(city) {
+      allVillages = allVillages.concat(VILLAGE_DATA[city]);
+    });
+    var found = allVillages.find(function(v) { return v.id === _selectedVillage; });
+    if (found) {
+      document.getElementById('villageDisplay').textContent = found.name.split('·').slice(0, 2).join('·');
+      document.getElementById('villageDisplay').className = 'text-[#165DFF]';
+    }
+    closeModal('villageModal');
+  }
+
+  /* ================================================================
+     活动店中商（已删除弹窗，保留数据引用）
+     ================================================================ */
+  var _selectedStores = ['中国电信@荷花园营业厅', '中国电信@东塘营业厅', '中国电信@万家丽路营业厅'];
+
+  /* ================================================================
+     选择教练员弹窗逻辑
+     ================================================================ */
+  var _selectedCoach = { name: '李四五', avatar: '李', code: 'LJ20240010' };
+
+  function filterCoachMembers(keyword) {
+    var list = document.getElementById('coachMemberList');
+    var labels = list.querySelectorAll('label');
+    keyword = keyword.trim().toLowerCase();
+    labels.forEach(function(label) {
+      var name = (label.dataset.name || '').toLowerCase();
+      var code = (label.dataset.code || '').toLowerCase();
+      label.style.display = (!keyword || name.indexOf(keyword) !== -1 || code.indexOf(keyword) !== -1) ? '' : 'none';
+    });
+  }
+
+  function onCoachSelect(radio) {
+    // 高亮选中行
+    var label = radio.closest('label');
+    var name = label.dataset.name || radio.value;
+    var code = label.dataset.code || '';
+    var avatarEl = label.querySelector('.w-7 span');
+    var avatar = avatarEl ? avatarEl.textContent.trim() : name.charAt(0);
+    _selectedCoach = { name: name, avatar: avatar, code: code };
+  }
+
+  function confirmCoach() {
+    if (_selectedCoach.name) {
+      document.getElementById('coachAvatar').textContent = _selectedCoach.avatar;
+      document.getElementById('coachName').textContent = _selectedCoach.name;
+      document.getElementById('coachCode').textContent = _selectedCoach.code;
+    }
+    closeModal('selectCoachModal');
+  }
+
+  /* ================================================================
+     保存按钮逻辑
+     ================================================================ */
+  function handleSave() {
+    var btn = document.getElementById('draftBtn');
+    var icon = document.getElementById('saveIcon');
+    var text = document.getElementById('saveBtnText');
+    btn.classList.remove('text-gray-600','bg-gray-100');
+    btn.classList.add('text-[#00B42A]','bg-[#F0FFF4]');
+    icon.className = 'fas fa-check text-xs';
+    text.textContent = '保存成功';
+    setTimeout(function() {
+      btn.classList.remove('text-[#00B42A]','bg-[#F0FFF4]');
+      btn.classList.add('text-gray-600','bg-gray-100');
+      icon.className = 'far fa-bookmark text-xs';
+      text.textContent = '保存';
+    }, 1000);
+  }
+
+  /* ================================================================
+     活动日期范围选择弹窗逻辑
+     ================================================================ */
+  var _calYear = 2026, _calMonth = 6;
+  var _dateStart = null, _dateEnd = null;
+  var _datePhase = 0; // 0=未选, 1=已选开始, 2=已选结束
+
+  function renderCalendar() {
+    var grid = document.getElementById('calGrid');
+    var label = document.getElementById('calMonthLabel');
+    if (!grid) return;
+    label.textContent = _calYear + '年' + _calMonth + '月';
+    var firstDay = new Date(_calYear, _calMonth - 1, 1).getDay();
+    var daysInMonth = new Date(_calYear, _calMonth, 0).getDate();
+    var html = '';
+    for (var i = 0; i < firstDay; i++) html += '<div></div>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = _calYear + '/' + String(_calMonth).padStart(2,'0') + '/' + String(d).padStart(2,'0');
+      var isStart = _dateStart === dateStr;
+      var isEnd = _dateEnd === dateStr;
+      var inRange = _dateStart && _dateEnd && dateStr > _dateStart && dateStr < _dateEnd;
+      var cls = 'w-full aspect-square flex items-center justify-center text-[12px] rounded-lg cursor-pointer transition-all ';
+      if (isStart || isEnd) {
+        cls += 'bg-[#165DFF] text-white font-bold';
+      } else if (inRange) {
+        cls += 'bg-[#E8F0FF] text-[#165DFF]';
+      } else {
+        cls += 'text-gray-700 hover:bg-[#F5F7FA]';
+      }
+      html += '<div class="' + cls + '" onclick="selectCalDate(' + d + ')">' + d + '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function changeCalMonth(delta) {
+    _calMonth += delta;
+    if (_calMonth > 12) { _calMonth = 1; _calYear++; }
+    if (_calMonth < 1) { _calMonth = 12; _calYear--; }
+    renderCalendar();
+  }
+
+  function selectCalDate(day) {
+    var dateStr = _calYear + '/' + String(_calMonth).padStart(2,'0') + '/' + String(day).padStart(2,'0');
+    if (_datePhase === 0 || _datePhase === 2) {
+      _dateStart = dateStr;
+      _dateEnd = null;
+      _datePhase = 1;
+      document.getElementById('dateSelectHint').textContent = '请选择结束日期';
+    } else if (_datePhase === 1) {
+      if (dateStr < _dateStart) {
+        _dateEnd = _dateStart;
+        _dateStart = dateStr;
+      } else {
+        _dateEnd = dateStr;
+      }
+      _datePhase = 2;
+      document.getElementById('dateSelectHint').textContent = '已选择：' + _dateStart + ' - ' + _dateEnd;
+    }
+    document.getElementById('datePulseDot').style.display = _datePhase === 1 ? '' : 'none';
+    renderCalendar();
+  }
+
+  function resetDateSelection() {
+    _dateStart = null; _dateEnd = null; _datePhase = 0;
+    document.getElementById('dateSelectHint').textContent = '请选择开始日期';
+    document.getElementById('datePulseDot').style.display = '';
+    renderCalendar();
+  }
+
+  function confirmDateRange() {
+    if (!_dateStart || !_dateEnd) {
+      showToast('请选择开始和结束日期');
+      return;
+    }
+    document.getElementById('dateRangeDisplay').textContent = _dateStart.replace(/\//g, '/') + ' - ' + _dateEnd.replace(/\//g, '/');
+    activityDays = Math.round((new Date(_dateEnd) - new Date(_dateStart)) / 86400000) + 1;
+    closeModal('dateRangeModal');
+  }
+
+  // 初始化日历
+  setTimeout(renderCalendar, 100);
+
+  /* 简易 Toast 提示 */
+  function showToast(msg) {
+    var existing = document.getElementById('_toastTip');
+    if (existing) existing.remove();
+    var toast = document.createElement('div');
+    toast.id = '_toastTip';
+    toast.style.cssText = 'position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.72);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:9999;pointer-events:none;max-width:320px;text-align:center;line-height:1.5;';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(function() { if (toast.parentNode) toast.remove(); }, 2000);
+  }
+</script>
+<!-- 功能说明联动桥接 -->
+<script>
+(function(){
+  function notify(type,data){try{parent.postMessage(Object.assign({type:type,page:location.href},data),'*')}catch(e){}}
+  var mo=new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.type!=='attributes'||m.attributeName!=='class')return;
+      var el=m.target,id=el.id;
+      if(!id)return;
+      if(el.classList.contains('modal-overlay')&&!el.classList.contains('modal-hidden'))notify('modal',{id:id});
+      if(el.id==='storeDrawer'&&!el.classList.contains('hidden'))notify('modal',{id:id});
+      if(el.classList.contains('step-content')&&el.classList.contains('active')){var s=el.dataset?el.dataset.step:null;if(s)notify('step',{step:parseInt(s)});}
+    });
+  });
+  document.querySelectorAll('.modal-overlay,.step-content').forEach(function(el){mo.observe(el,{attributes:true,attributeFilter:['class']});});
+  var sd=document.getElementById('storeDrawer');if(sd)mo.observe(sd,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',function(e){
+    var stepEl=e.target.closest('.step-dot,.step-label');
+    if(stepEl){
+      var s=stepEl.dataset?stepEl.dataset.step:null;
+      if(!s){var t=stepEl.textContent.trim();if(t==='基本信息')s='1';else if(t==='目标与团队')s='2';else if(t==='提醒与推送')s='3';}
+      if(s)notify('step',{step:parseInt(s)});
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
