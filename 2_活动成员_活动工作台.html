@@ -1,0 +1,1229 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>活动成员-活动工作台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+    .status-ongoing { background:#E8F5E9; color:#2E7D32; }
+    .list-item { min-height:48px; display:flex; align-items:center; }
+    .search-bar { display:flex; align-items:center; gap:8px; background:var(--c-gray-50,#F5F7FA); border-radius:10px; padding:6px 12px; margin-bottom:8px; }
+    .search-bar input { flex:1; background:transparent; border:none; outline:none; font-size:12px; color:var(--c-gray-700,#4E5969); }
+    .search-bar input::placeholder { color:var(--c-gray-400,#9B9BB0); }
+    .visual-end { text-align:center; padding:20px 0 0; color:var(--c-gray-300,#C0C4CC); font-size:11px; }
+    .side-panel-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.4); z-index:100; display:flex; justify-content:flex-end; transition:opacity 0.3s; }
+    .side-panel-overlay.modal-hidden { display:none; }
+    .side-panel { width:85%; max-width:330px; height:100%; background:#fff; overflow-y:auto; animation:slideInRight 0.3s ease; }
+    @keyframes slideInRight { from{transform:translateX(100%)} to{transform:translateX(0)} }
+  </style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- ========== 主页面 ========== -->
+  <div class="content-scroll">
+    <header class="gradient-header text-white px-4 pt-10 pb-4 sticky top-0 z-10">
+      <div class="flex items-center gap-2 mb-3">
+        <h1 class="text-base font-semibold flex-1 truncate">长沙芙蓉区·无智三改专项</h1>
+        <span class="status-tag status-ongoing">进行中</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-[12px]">
+        <div class="bg-white/10 rounded-lg px-2 py-1.5 text-center">
+          <div class="text-white/60 text-[12px]">时间</div>
+          <div class="text-white font-medium">06/25-06/28</div>
+        </div>
+        <div class="bg-white/10 rounded-lg px-2 py-1.5 text-center">
+          <div class="text-white/60 text-[12px]">第几天</div>
+          <div class="text-white font-medium">第1天/4天</div>
+        </div>
+        <div class="bg-white/10 rounded-lg px-2 py-1.5 text-center">
+          <div class="text-white/60 text-[12px]">我的组</div>
+          <div class="text-white font-medium">组2</div>
+          <div class="text-white/50 text-[9px] mt-0.5 truncate">张华、李明、王伟</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 今日动作 / 活动汇总（开关切换） -->
+    <div class="px-4 pt-3 pb-0">
+      <div class="bg-white rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-1.5">
+            <i class="fas fa-bolt text-[#F77234] text-[12px]"></i>
+            <span class="text-[12px] font-semibold text-gray-800" id="actionTitle">今日动作</span>
+            <span class="text-[10px] text-gray-400" id="actionDate">06/25 周三</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] text-gray-400" id="summaryLabel">汇总</span>
+            <div class="ds-toggle" onclick="toggleSummary(this)"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-5 gap-1" id="actionGrid">
+          <div class="text-center">
+            <div class="text-[18px] font-bold leading-tight" style="color:#165DFF" id="actVal1">3</div>
+            <div class="text-[9px] text-gray-400 mt-0.5">商机采集</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[18px] font-bold leading-tight" style="color:#7B61FF" id="actVal2">4</div>
+            <div class="text-[9px] text-gray-400 mt-0.5">企微吸粉</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[18px] font-bold leading-tight" style="color:#F77234" id="actVal4">2</div>
+            <div class="text-[9px] text-gray-400 mt-0.5">上门预约</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[18px] font-bold leading-tight" style="color:#165DFF" id="actVal5">1</div>
+            <div class="text-[9px] text-gray-400 mt-0.5">业务上报</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[18px] font-bold leading-tight" style="color:#0E6B4F" id="actVal0">5</div>
+            <div class="text-[9px] text-gray-400 mt-0.5">外呼</div>
+            </div>
+         </div>
+       </div>
+
+    </div><!-- /px-4 pt-3 pb-0 今日动作 -->
+
+    <div class="px-4 pt-2">
+      <!-- 操作按钮 -->
+      <div class="grid grid-cols-5 gap-1.5 mb-3">
+        <button class="bg-[#F0ECFF] rounded-xl py-3 min-h-[44px] flex flex-col items-center gap-1 action-btn" onclick="openMergedBizModal('商机采集')">
+          <i class="fas fa-file-signature text-[#7B61FF] text-[15px]"></i>
+          <span class="text-[11px] text-[#7B61FF] font-medium">商机采集</span>
+        </button>
+        <button class="bg-[#FFF3E8] rounded-xl py-3 min-h-[44px] flex flex-col items-center gap-1 action-btn" onclick="openMergedBizModal('上门预约')">
+          <i class="fas fa-calendar-check text-[#FF8C42] text-[15px]"></i>
+          <span class="text-[11px] text-[#FF8C42] font-medium">上门预约</span>
+        </button>
+        <button class="bg-[#E8F0FF] rounded-xl py-3 min-h-[44px] flex flex-col items-center gap-1 action-btn" onclick="showToast('暂未开放',1000)">
+          <i class="fas fa-screwdriver-wrench text-[#165DFF] text-[15px]"></i>
+          <span class="text-[11px] text-[#165DFF] font-medium">协同装维</span>
+        </button>
+        <button class="bg-[#E0F0FF] rounded-xl py-3 min-h-[44px] flex flex-col items-center gap-1 action-btn" onclick="openMergedBizModal('业务上报')">
+          <i class="fas fa-clipboard-list text-[#165DFF] text-[15px]"></i>
+          <span class="text-[11px] text-[#165DFF] font-medium">业务上报</span>
+        </button>
+        <button class="bg-[#E8F8F2] rounded-xl py-3 min-h-[44px] flex flex-col items-center gap-1 action-btn" onclick="openCallReportModal()">
+          <i class="fas fa-phone-volume text-[#0E6B4F] text-[15px]"></i>
+          <span class="text-[11px] text-[#0E6B4F] font-medium">上报外呼</span>
+        </button>
+      </div>
+
+    </div><!-- /px-4 pt-2 操作按钮区 -->
+
+      <!-- 活动客户清单 -->
+      <div class="px-4 mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-1 h-4 bg-[#165DFF] rounded-sm"></div>
+          <span class="text-[13px] font-semibold text-gray-800">活动客户清单</span>
+          <span class="text-[10px] text-gray-400 ml-auto">5条</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <div class="search-bar flex-1">
+            <i class="fas fa-search text-gray-400 text-[12px]"></i>
+            <input type="text" placeholder="搜索客户姓名或手机号">
+          </div>
+          <button class="w-8 h-8 bg-[#F5F7FA] rounded-lg flex items-center justify-center flex-shrink-0" onclick="toggleMemberFilter()">
+            <i class="fas fa-sliders text-[#165DFF] text-[13px]"></i>
+          </button>
+        </div>
+        <!-- 高级筛选面板 -->
+        <div id="memberFilterPanel" class="hidden">
+          <div class="bg-white rounded-xl p-3 space-y-2.5 shadow-sm">
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1.5">状态</div>
+              <div class="flex gap-1.5 flex-wrap">
+                <span class="group-chip active" onclick="filterMemberStatus(this,'all')">全部</span>
+                <span class="group-chip" onclick="filterMemberStatus(this,'follow')">待跟进</span>
+                <span class="group-chip" onclick="filterMemberStatus(this,'progress')">跟进中</span>
+                <span class="group-chip" onclick="filterMemberStatus(this,'reserved')">已预约</span>
+                <span class="group-chip" onclick="filterMemberStatus(this,'done')">已办理</span>
+                <span class="group-chip" onclick="filterMemberStatus(this,'cancelled')">已取消</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1.5">排序</div>
+              <div class="flex gap-1.5">
+                <span class="group-chip active" onclick="sortMemberList(this,'recent')">最近动态</span>
+                <span class="group-chip" onclick="sortMemberList(this,'pending')">待处理优先</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1.5">包含标签</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="group-chip" onclick="filterMemberTag(this,'wechat')">企微好友</span>
+                <span class="group-chip" onclick="filterMemberTag(this,'appt')">含上门预约</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1.5">客户工单状态</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="group-chip" onclick="filterMemberOrderStatus(this,'follow')">待跟进</span>
+                <span class="group-chip" onclick="filterMemberOrderStatus(this,'progress')">跟进中</span>
+                <span class="group-chip" onclick="filterMemberOrderStatus(this,'reserved')">已预约</span>
+                <span class="group-chip" onclick="filterMemberOrderStatus(this,'done')">已办理</span>
+                <span class="group-chip" onclick="filterMemberOrderStatus(this,'cancelled')">已取消</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-3 mt-3" id="memberCustomerList">
+        <!-- 卡1: 赵** 待跟进 -->
+        <div class="bg-white rounded-xl overflow-hidden member-customer-card" data-order-status="follow">
+          <div class="px-3.5 py-3">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 bg-[#F0ECFF] rounded-full flex items-center justify-center flex-shrink-0">
+                  <span class="text-[#7B61FF] text-[14px] font-bold">赵</span>
+                </div>
+                <div>
+                  <div class="text-[14px] font-semibold text-gray-800">赵**</div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">189****1198 <span class="net-tag net-local">本网</span> · 张华（组2）接触</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-[#7B61FF] whitespace-nowrap">待跟进</span>
+            </div>
+            <div class="text-[11px] text-gray-500 mb-2">
+              <i class="fas fa-map-pin text-[9px] text-gray-300 mr-1"></i>芙蓉中路88号A座1205
+            </div>
+            <div class="flex gap-2 mb-2">
+              <span class="source-badge source-opp"><i class="fas fa-briefcase"></i>商机采集</span>
+              <span class="source-badge source-wx"><i class="fab fa-weixin"></i>企微好友</span>
+            </div>
+            <div class="text-[11px] text-[#F77234] mb-2">
+              <i class="fas fa-clock text-[10px] mr-1"></i>下次跟进: 06/26 上午
+            </div>
+            <div class="mt-1">
+              <div class="text-[11px] text-gray-500 leading-[1.6]" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">本网用户，对全屋WiFi感兴趣，上次沟通了解家庭网络需求，需重点跟进方案推荐</div>
+              <div class="text-[10px] text-gray-300 mt-1">状态更新时间 06-25 16:20</div>
+            </div>
+            <div class="flex gap-2 mt-2 pt-2 border-t border-[#F5F7FA]">
+              <button class="flex-1 py-1.5 bg-[#FFF3E8] text-[#F77234] rounded-lg text-[11px] font-medium action-btn" onclick="openMergedBizModal('上门预约','赵**','189****1198')"><i class="fas fa-calendar-check text-[10px] mr-0.5"></i> 预约上门</button>
+              <button class="flex-1 py-1.5 bg-[#F0ECFF] text-[#7B61FF] rounded-lg text-[11px] font-medium action-btn" onclick="openFollowTimeModal()"><i class="fas fa-clock text-[10px] mr-0.5"></i> 调整跟进时间</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡2: 孙** 已办理 -->
+        <div class="bg-white rounded-xl overflow-hidden member-customer-card" data-order-status="done">
+          <div class="px-3.5 py-3">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 bg-[#E8F8EE] rounded-full flex items-center justify-center flex-shrink-0">
+                  <span class="text-[#00B42A] text-[14px] font-bold">孙</span>
+                </div>
+                <div>
+                  <div class="text-[14px] font-semibold text-gray-800">孙**</div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">189****4521 <span class="net-tag net-local">本网</span> · 王伟（组1）接触</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-[#00B42A] whitespace-nowrap">已办理</span>
+            </div>
+            <div class="text-[11px] text-gray-500 mb-2">
+              <i class="fas fa-map-pin text-[9px] text-gray-300 mr-1"></i>韶山北路56号2栋801
+            </div>
+            <div class="flex gap-2 mb-2">
+              <span class="source-badge source-opp"><i class="fas fa-briefcase"></i>商机采集</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="tag-pill bg-[#E8F8EE] text-[#00B42A]">已上门</span>
+              <span class="tag-pill bg-[#E8F8EE] text-[#00B42A]">业务确认</span>
+            </div>
+            <div class="mt-1">
+              <div class="text-[11px] text-gray-500 leading-[1.6]" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">存量用户办理融合299套餐，含宽带200M+IPTV+3张手机卡共享流量，月费99元，已上门确认</div>
+              <div class="text-[10px] text-gray-300 mt-1">状态更新时间 06-25 11:45</div>
+            </div>
+            <div class="flex gap-2 mt-2 pt-2 border-t border-[#F5F7FA]">
+              <button class="w-full py-1.5 bg-[#E8F8EE] text-[#00B42A] rounded-lg text-[11px] font-medium action-btn" onclick="openDealDetailModal('sun')"><i class="fas fa-file-lines text-[10px] mr-0.5"></i> 办理详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡3: 刘** 跟进中 -->
+        <div class="bg-white rounded-xl overflow-hidden member-customer-card" data-order-status="progress">
+          <div class="px-3.5 py-3">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 bg-[#E8F0FF] rounded-full flex items-center justify-center flex-shrink-0">
+                  <span class="text-[#165DFF] text-[14px] font-bold">刘</span>
+                </div>
+                <div>
+                  <div class="text-[14px] font-semibold text-gray-800">刘**</div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">189****3421 <span class="net-tag net-local">本网</span> · 张华（组2）接触</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-[#165DFF] whitespace-nowrap">跟进中</span>
+            </div>
+            <div class="text-[11px] text-gray-500 mb-2">
+              <i class="fas fa-map-pin text-[9px] text-gray-300 mr-1"></i>人民东路168号3栋1602
+            </div>
+            <div class="flex gap-2 mb-2">
+              <span class="source-badge source-opp"><i class="fas fa-briefcase"></i>商机采集</span>
+              <span class="source-badge source-wx"><i class="fab fa-weixin"></i>企微好友</span>
+            </div>
+            <div class="text-[11px] text-[#7B61FF] mb-2">
+              <i class="fab fa-weixin text-[10px] mr-1"></i>刘先生5G · 好友: 张华
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="tag-pill bg-[#E8F0FF] text-[#165DFF]">已预约</span>
+            </div>
+            <div class="text-[11px] text-[#F77234] mb-2">
+              <i class="fas fa-clock text-[10px] mr-1"></i>下次跟进: 06/27 下午
+            </div>
+            <div class="mt-1">
+              <div class="text-[11px] text-gray-500 leading-[1.6]" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">5G升级高意向客户，已加企微好友，预约06/27下午上门办理，需提前确认套餐档位</div>
+              <div class="text-[10px] text-gray-300 mt-1">状态更新时间 06-25 15:10</div>
+            </div>
+            <div class="flex gap-2 mt-2 pt-2 border-t border-[#F5F7FA]">
+              <button class="w-full py-1.5 bg-[#FFF3E8] text-[#F77234] rounded-lg text-[11px] font-medium action-btn" onclick="openMergedBizModal('上门预约','刘**','189****3421')"><i class="fas fa-calendar-check text-[10px] mr-0.5"></i> 预约上门</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡4: 王** 已预约 -->
+        <div class="bg-white rounded-xl overflow-hidden member-customer-card" data-order-status="reserved">
+          <div class="px-3.5 py-3">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 bg-[#FFF3E8] rounded-full flex items-center justify-center flex-shrink-0">
+                  <span class="text-[#F77234] text-[14px] font-bold">王</span>
+                </div>
+                <div>
+                  <div class="text-[14px] font-semibold text-gray-800">王**</div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">139****6789 <span class="net-tag net-foreign">异网</span> · 王伟（组1）接触</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-[#F77234] whitespace-nowrap">已预约</span>
+            </div>
+            <div class="text-[11px] text-gray-500 mb-2">
+              <i class="fas fa-map-pin text-[9px] text-gray-300 mr-1"></i>八一路200号1栋302
+            </div>
+            <div class="flex gap-2 mb-2">
+              <span class="source-badge source-opp"><i class="fas fa-briefcase"></i>商机采集</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="tag-pill bg-[#E8F8EE] text-[#00B42A]">已预约</span>
+            </div>
+            <div class="text-[11px] text-[#165DFF] bg-[#E8F0FF] rounded-md px-2 py-1 mb-2">
+              <i class="fas fa-calendar-check text-[10px] mr-1"></i>预约 06/26 上午 10:00-11:00
+            </div>
+            <div class="mt-1">
+              <div class="text-[11px] text-gray-500 leading-[1.6]" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">异网用户宽带提速需求，已预约06/26上午10点上门，地址已核实，需带光猫设备</div>
+              <div class="text-[10px] text-gray-300 mt-1">状态更新时间 06-25 14:00</div>
+              <button class="w-full flex items-center justify-center gap-1 bg-[#00B42A] text-white text-[12px] py-2 rounded-lg mt-1.5 action-btn" onclick="openCheckinModal('visit')">
+                <i class="fas fa-camera-location text-[11px]"></i>GPS定位上门打卡/回单
+              </button>
+            </div>
+           </div>
+         </div>
+         </div><!-- /space-y-3 -->
+
+        <!-- 卡5: 陈** 已取消 -->
+        <div class="mt-3 bg-white rounded-xl overflow-hidden member-customer-card" data-order-status="cancelled">
+          <div class="px-3.5 py-3">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 bg-[#F2F3F5] rounded-full flex items-center justify-center flex-shrink-0">
+                  <span class="text-gray-400 text-[14px] font-bold">陈</span>
+                </div>
+                <div>
+                  <div class="text-[14px] font-semibold text-gray-800">陈**</div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">137****2233 <span class="net-tag net-foreign">异网</span> · 张华（组2）接触</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-gray-400 whitespace-nowrap">已取消</span>
+            </div>
+            <div class="text-[11px] text-gray-500 mb-2">
+              <i class="fas fa-map-pin text-[9px] text-gray-300 mr-1"></i>车站北路78号6栋903
+            </div>
+            <div class="flex gap-2 mb-2">
+              <span class="source-badge source-opp"><i class="fas fa-briefcase"></i>商机采集</span>
+            </div>
+            <div class="mt-1">
+              <div class="text-[11px] text-gray-500 leading-[1.6]" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">客户表示暂无办理意愿，前期沟通后明确拒绝，后续不再跟进</div>
+              <div class="text-[10px] text-gray-300 mt-1">状态更新时间 06-25 09:15</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /px-4 mb-4 客户清单 -->
+
+        <div class="visual-end">— 已经到底了 —</div>
+       <div class="h-4"></div>
+    </div><!-- /content-scroll -->
+
+   <!-- ========== 上门打卡弹窗 ========== -->
+  <div class="modal-overlay modal-hidden" id="checkinModal">
+    <div class="modal-content">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EEF0F4]">
+        <h3 class="text-[14px] font-semibold text-gray-800">上门打卡/回单</h3>
+        <button onclick="closeCheckinModal()" class="w-8 h-8 flex items-center justify-center action-btn">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-[#E8F5E9] rounded-lg p-3 flex items-center gap-3">
+          <div class="w-10 h-10 bg-[#00B42A] rounded-full flex items-center justify-center"><i class="fas fa-map-marker-alt text-white text-[14px]"></i></div>
+          <div class="flex-1">
+            <div class="text-[12px] font-semibold text-gray-800">GPS定位成功</div>
+            <div class="text-[10px] text-gray-500">芙蓉中路营业厅 · 偏差3米</div>
+          </div>
+          <span class="status-tag status-ongoing">已定位</span>
+        </div>
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">上门客户</div>
+          <div class="flex items-center gap-3 bg-[#F5F7FA] rounded-lg px-3 py-2.5">
+            <div class="w-9 h-9 bg-[#FFF3E8] rounded-full flex items-center justify-center flex-shrink-0">
+              <span class="text-[#F77234] text-[13px] font-bold">王</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[12px] font-semibold text-gray-800">王**</div>
+              <div class="text-[10px] text-gray-400">139****6789 · 异网</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-medium text-gray-700 mb-2">现场照片 <span class="text-[#FF4D4F]">*</span></div>
+          <div class="flex gap-2">
+            <div class="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center"><i class="fas fa-image text-gray-300 text-[18px]"></i></div>
+            <div class="w-20 h-20 border-2 border-dashed border-[#165DFF] rounded-lg flex flex-col items-center justify-center action-btn bg-[#E8F0FF]" onclick="document.getElementById('checkinPhotoInput').click()">
+              <i class="fas fa-camera text-[#165DFF] text-[18px]"></i>
+              <span class="text-[10px] text-[#165DFF] mt-1">拍照</span>
+            </div>
+            <input type="file" id="checkinPhotoInput" accept="image/*" class="hidden" onchange="previewCheckinPhoto(this)">
+          </div>
+        </div>
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">上门结果</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="capsule active" onclick="toggleDealSection('deal')">已成交</div>
+            <div class="capsule" onclick="toggleDealSection('other')">意向待跟进</div>
+            <div class="capsule" onclick="toggleDealSection('other')">暂无意向</div>
+            <div class="capsule" onclick="toggleNoShowSection(this)">客户爽约</div>
+          </div>
+        </div>
+        <div id="dealSection">
+          <div class="text-[12px] font-medium text-gray-700 mb-1.5">回填业务号码 <span class="text-[#FF4D4F]">*</span></div>
+          <input type="text" placeholder="请输入办理的主卡业务号码/宽带号码" class="w-full border border-[#E0E5EE] rounded-lg px-3 py-2.5 text-[12px] outline-none focus:border-[#165DFF]">
+        </div>
+        <div id="noShowSection" style="display:none">
+          <div class="text-[10px] text-gray-500 mb-1.5">爽约原因</div>
+          <div class="space-y-1.5" id="noShowReasons">
+            <div class="flex items-center gap-2 border border-[#E0E5EE] rounded-lg px-3 py-2 cursor-pointer action-btn no-show-reason" onclick="selectNoShowReasonReschedule(this)">
+              <i class="fas fa-circle text-[9px] text-gray-300 reason-dot"></i>
+              <span class="text-[11px] text-gray-700">改预约时间</span>
+            </div>
+            <div id="checkinReschedulePicker" class="ml-1" style="display:none">
+              <div class="flex gap-2">
+                <div class="flex-1 border border-[#E0E5EE] rounded-lg px-2.5 py-1.5 flex items-center justify-between cursor-pointer" onclick="this.querySelector('input').showPicker?.()">
+                  <input type="date" class="text-[11px] text-gray-700 bg-transparent outline-none w-full" style="color-scheme:light" value="">
+                  <i class="fas fa-calendar-alt text-[#165DFF] text-[10px] ml-1"></i>
+                </div>
+                <div class="flex-1 border border-[#E0E5EE] rounded-lg px-2.5 py-1.5 flex items-center justify-between cursor-pointer" onclick="this.querySelector('select').focus()">
+                  <select class="text-[11px] text-gray-700 bg-transparent outline-none w-full appearance-none">
+                    <option value="">选择时段</option>
+                    <option>08:00-09:00</option>
+                    <option>09:00-10:00</option>
+                    <option>10:00-11:00</option>
+                    <option>11:00-12:00</option>
+                    <option>14:00-15:00</option>
+                    <option>15:00-16:00</option>
+                    <option>16:00-17:00</option>
+                    <option>17:00-18:00</option>
+                  </select>
+                  <i class="fas fa-clock text-[#165DFF] text-[10px] ml-1"></i>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 border border-[#E0E5EE] rounded-lg px-3 py-2 cursor-pointer action-btn no-show-reason" onclick="selectNoShowReason(this)">
+              <i class="fas fa-circle text-[9px] text-gray-300 reason-dot"></i>
+              <span class="text-[11px] text-gray-700">客户临时有事无法到场</span>
+            </div>
+            <div class="flex items-center gap-2 border border-[#E0E5EE] rounded-lg px-3 py-2 cursor-pointer action-btn no-show-reason" onclick="selectNoShowReason(this)">
+              <i class="fas fa-circle text-[9px] text-gray-300 reason-dot"></i>
+              <span class="text-[11px] text-gray-700">客户改变主意，不想办理</span>
+            </div>
+            <div class="flex items-center gap-2 border border-[#E0E5EE] rounded-lg px-3 py-2 cursor-pointer action-btn no-show-reason" onclick="selectNoShowReason(this)">
+              <i class="fas fa-circle text-[9px] text-gray-300 reason-dot"></i>
+              <span class="text-[11px] text-gray-700">上门地址不准确/找不到</span>
+            </div>
+            <div class="flex items-center gap-2 border border-[#E0E5EE] rounded-lg px-3 py-2 cursor-pointer action-btn no-show-reason" onclick="selectNoShowReason(this)">
+              <i class="fas fa-circle text-[9px] text-gray-300 reason-dot"></i>
+              <span class="text-[11px] text-gray-700">跟进人未及时联系确认</span>
+            </div>
+            <div class="flex items-center gap-2 border border-[#E0E5EE] rounded-lg px-3 py-2 cursor-pointer action-btn no-show-reason" onclick="selectNoShowReason(this)">
+              <i class="fas fa-circle text-[9px] text-gray-300 reason-dot"></i>
+              <span class="text-[11px] text-gray-700">其他原因</span>
+            </div>
+          </div>
+        </div>
+        <button class="w-full py-3 bg-[#00B42A] text-white text-[14px] font-medium rounded-lg action-btn" onclick="submitCheckin()">
+          <i class="fas fa-check-circle text-[12px] mr-1"></i> 确认打卡
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 调整跟进时间弹窗 ========== -->
+  <div class="modal-overlay modal-hidden" id="followTimeModal">
+    <div class="modal-content">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EEF0F4]">
+        <h3 class="text-[14px] font-semibold text-gray-800">调整跟进时间</h3>
+        <button onclick="closeFollowTimeModal()" class="w-8 h-8 flex items-center justify-center action-btn">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">选择日期</div>
+          <div class="flex items-center justify-between border border-[#E0E5EE] rounded-lg px-3 py-2.5">
+            <span class="text-[13px] text-gray-700">2026-06-27</span>
+            <i class="fas fa-calendar-alt text-[#7B61FF] text-[13px]"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">选择时段</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="capsule active">上午</div>
+            <div class="capsule">下午</div>
+          </div>
+        </div>
+        <button class="w-full py-3 bg-[#7B61FF] text-white text-[14px] font-medium rounded-lg action-btn" onclick="submitFollowTime()">
+          <i class="fas fa-check text-[12px] mr-1"></i>确认调整
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 办理详情侧边弹窗 ========== -->
+  <div class="side-panel-overlay modal-hidden" id="dealDetailModal" onclick="if(event.target===this)closeDealDetailModal()">
+    <div class="side-panel">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EEF0F4]">
+        <h3 class="text-[14px] font-semibold text-gray-800">办理详情</h3>
+        <button onclick="closeDealDetailModal()" class="w-8 h-8 flex items-center justify-center action-btn">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto" style="max-height:calc(90vh - 52px)">
+        <!-- 客户信息 -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 bg-[#E8F8EE] rounded-full flex items-center justify-center flex-shrink-0">
+            <span class="text-[#00B42A] text-[14px] font-bold">孙</span>
+          </div>
+          <div>
+            <div class="text-[14px] font-semibold text-gray-800">孙**</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">189****4521 <span class="net-tag net-local">本网</span> · 王伟（组1）接触</div>
+          </div>
+        </div>
+        <div class="text-[11px] text-gray-500">
+          <i class="fas fa-map-pin text-[9px] text-gray-300 mr-1"></i>韶山北路56号2栋801
+        </div>
+        <div class="flex gap-2">
+          <span class="source-badge source-opp"><i class="fas fa-briefcase"></i>商机采集</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="tag-pill bg-[#E8F8EE] text-[#00B42A]">已上门</span>
+          <span class="tag-pill bg-[#E8F8EE] text-[#00B42A]">业务确认</span>
+        </div>
+        <div class="text-[11px] text-gray-500 leading-[1.6]">存量用户办理融合299套餐，含宽带200M+IPTV+3张手机卡共享流量，月费99元，已上门确认</div>
+        <div class="text-[10px] text-gray-300">状态更新时间 06-25 11:45</div>
+        <!-- 新增展示字段 -->
+        <div class="border-t border-[#F5F7FA] pt-3 mt-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-calendar-check text-[#F77234] text-[11px]"></i>
+            <span class="text-[11px] text-gray-500">预约时间：</span>
+            <span class="text-[11px] text-gray-700 font-medium">06/26 上午 10:00-11:00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-door-open text-[#165DFF] text-[11px]"></i>
+            <span class="text-[11px] text-gray-500">上门时间：</span>
+            <span class="text-[11px] text-gray-700 font-medium">06/26 10:15</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-phone text-[#00B42A] text-[11px]"></i>
+            <span class="text-[11px] text-gray-500">办理业务号码：</span>
+            <span class="text-[11px] text-gray-700 font-medium">189****4521</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 上门客户预约表弹窗 ========== -->
+  <!-- ========== 合并弹窗（商机采集+上门预约+业务上报） ========== -->
+  <div class="modal-overlay modal-hidden" id="mergedBizModal">
+    <div class="modal-content overflow-y-auto" style="max-height:90vh;">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EEF0F4]">
+        <h3 class="text-[14px] font-semibold text-gray-800" id="mergedBizTitle">商机采集</h3>
+        <button onclick="closeMergedBizModal()" class="w-8 h-8 flex items-center justify-center action-btn">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <!-- 1. 跟进人 -->
+        <div>
+          <div class="text-[10px] text-gray-400 mb-1">跟进人</div>
+          <div class="flex gap-2">
+            <div class="capsule active">张华(2组)</div>
+            <div class="capsule">李明(1组)</div>
+            <div class="capsule">王芳(3组) 本人</div>
+          </div>
+        </div>
+        <!-- 2. 客户信息 -->
+        <div class="bg-[#F8FAFF] rounded-lg p-3">
+          <div class="text-[10px] text-[#165DFF] font-medium mb-2"><i class="fas fa-user-circle text-[12px] mr-1"></i>客户信息</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="text-[10px] text-gray-400 mb-0.5">客户姓名</div>
+              <input type="text" id="mBizCustName" placeholder="姓名" class="w-full border border-[#E0E5EE] rounded-lg px-2.5 py-1.5 text-[12px] outline-none focus:border-[#165DFF]" oninput="updateMergedPreview()">
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-0.5">手机号码</div>
+              <input type="tel" id="mBizCustPhone" placeholder="手机号" class="w-full border border-[#E0E5EE] rounded-lg px-2.5 py-1.5 text-[12px] outline-none focus:border-[#165DFF]" oninput="updateMergedPreview()">
+            </div>
+          </div>
+        </div>
+        <!-- 3. 商机信息 -->
+        <div>
+          <div class="text-[10px] text-[#7B61FF] font-medium mb-2"><i class="fas fa-lightbulb text-[12px] mr-1"></i>商机信息</div>
+          <div class="space-y-2">
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1">商机类型</div>
+              <div class="flex gap-2 flex-wrap">
+                <div class="capsule active">新增办理</div>
+                <div class="capsule">套餐改迁</div>
+                <div class="capsule">产品升级</div>
+                <div class="capsule">续约续费</div>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1">产品名称</div>
+              <select id="mBizProductName" class="w-full border border-[#E0E5EE] rounded-lg px-3 py-2 text-[12px] outline-none focus:border-[#165DFF] appearance-none bg-white" onchange="updateMergedPreview()">
+                <option value="">请选择产品</option>
+                <option value="融合套餐">融合套餐</option>
+                <option value="5G套餐">5G套餐</option>
+                <option value="宽带套餐">宽带套餐</option>
+                <option value="全屋WiFi">全屋WiFi</option>
+                <option value="智能组网">智能组网</option>
+                <option value="智家产品">智家产品</option>
+                <option value="天翼云">天翼云</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- 4. 报单信息 -->
+        <div>
+          <div class="text-[10px] text-[#7B61FF] font-medium mb-2"><i class="fas fa-file-signature text-[12px] mr-1"></i>报单信息</div>
+          <div class="space-y-2">
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1">办理类型</div>
+              <div class="capsule-group" id="mBizBizTypeGroup">
+                <div class="capsule active" onclick="selectMergedCapsule(this,'mBizBizTypeGroup')">新增</div>
+                <div class="capsule" onclick="selectMergedCapsule(this,'mBizBizTypeGroup')">改迁</div>
+                <div class="capsule" onclick="selectMergedCapsule(this,'mBizBizTypeGroup')">续约</div>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1">合约期限</div>
+              <div class="capsule-group" id="mBizContractGroup">
+                <div class="capsule active" onclick="selectMergedCapsule(this,'mBizContractGroup')">无合约</div>
+                <div class="capsule" onclick="selectMergedCapsule(this,'mBizContractGroup')">1年</div>
+                <div class="capsule" onclick="selectMergedCapsule(this,'mBizContractGroup')">2年</div>
+                <div class="capsule" onclick="selectMergedCapsule(this,'mBizContractGroup')">3年</div>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-400 mb-1">受理门店</div>
+              <select id="mBizStore" class="w-full border border-[#E0E5EE] rounded-lg px-3 py-2 text-[12px] outline-none focus:border-[#165DFF] appearance-none bg-white" onchange="updateMergedPreview()">
+                <option value="芙蓉中路营业厅" selected>芙蓉中路营业厅</option>
+                <option value="五一广场营业厅">五一广场营业厅</option>
+                <option value="韶山南路营业厅">韶山南路营业厅</option>
+                <option value="河西万达营业厅">河西万达营业厅</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="text-[10px] text-gray-400 mb-1">受理人员</div>
+                <div class="border border-[#E0E5EE] rounded-lg px-2.5 py-1.5 text-[12px] text-[#165DFF]">张明辉</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-gray-400 mb-1">受理时间</div>
+                <div class="border border-[#E0E5EE] rounded-lg px-2.5 py-1.5 text-[12px] text-[#86909C]" id="mBizAcceptTime"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 5. 备注 -->
+        <div>
+          <div class="text-[10px] text-gray-400 mb-1">备注</div>
+          <textarea id="mBizRemark" class="w-full border border-[#E0E5EE] rounded-lg p-2.5 text-[12px] min-h-[60px] outline-none focus:border-[#165DFF]" placeholder="客户需求、关注点、特殊要求、备注信息..." oninput="updateMergedPreview()"></textarea>
+        </div>
+        <!-- 6. 照片或截图上传 -->
+        <div>
+          <div class="text-[10px] text-gray-400 mb-1">照片或截图上传</div>
+          <div class="flex gap-2" id="mBizPhotoArea">
+            <div class="w-16 h-16 bg-[#F5F7FA] rounded-lg flex flex-col items-center justify-center action-btn border border-[#E0E5EE]" id="mBizPhoto1" onclick="uploadMergedPhoto(1)">
+              <i class="fas fa-camera text-[#C1C9D5] text-[14px]"></i>
+              <span class="text-[9px] text-[#C1C9D5] mt-0.5">拍照</span>
+            </div>
+            <div class="w-16 h-16 bg-[#F5F7FA] rounded-lg flex flex-col items-center justify-center action-btn border border-[#E0E5EE]" id="mBizPhoto2" onclick="uploadMergedPhoto(2)">
+              <i class="fas fa-camera text-[#C1C9D5] text-[14px]"></i>
+              <span class="text-[9px] text-[#C1C9D5] mt-0.5">拍照</span>
+            </div>
+          </div>
+        </div>
+        <!-- 7. 推送到企微群 -->
+        <div class="bg-[#F0ECFF] rounded-lg p-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-paper-plane text-[#7B61FF] text-[12px]"></i>
+              <div>
+                <div class="text-[12px] font-medium text-gray-800">推送到企微群</div>
+                <div class="text-[10px] text-gray-400">提交后自动推送到活动群</div>
+              </div>
+            </div>
+            <div class="ds-toggle active" id="mBizPushToggle" onclick="toggleMergedPush(this)"></div>
+          </div>
+        </div>
+        <!-- 8. 推送预览 -->
+        <div id="mBizPushPreview" class="bg-[#F8FAFF] rounded-lg p-3 border border-[#E0E5EE]">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-robot text-[#165DFF] text-[12px]"></i>
+            <span class="text-[10px] font-medium text-[#165DFF]">推送预览</span>
+          </div>
+          <div class="text-[10px] text-[#5A5A72] leading-relaxed">
+            <div><span class="text-[#86909C]">客户：</span><span id="mBizPvName">—</span></div>
+            <div><span class="text-[#86909C]">手机号：</span><span id="mBizPvPhone">—</span></div>
+            <div><span class="text-[#86909C]">产品：</span><span id="mBizPvProduct">—</span></div>
+            <div><span class="text-[#86909C]">门店：</span><span id="mBizPvStore">芙蓉中路营业厅</span></div>
+            <div><span class="text-[#86909C]">备注：</span><span id="mBizPvRemark">—</span></div>
+          </div>
+        </div>
+        <!-- 按钮 -->
+        <div class="flex gap-2">
+          <button class="flex-1 py-3 bg-[#F5F7FA] text-[#5A5A72] text-[13px] font-medium rounded-lg action-btn" onclick="saveMergedDraft()"><i class="fas fa-file-pen text-[12px] mr-1"></i>草稿</button>
+          <button class="flex-[2] py-3 bg-[#165DFF] text-white text-[13px] font-medium rounded-lg action-btn" onclick="submitMergedBiz()"><i class="fas fa-paper-plane text-[12px] mr-1"></i>提交</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 商机采集弹窗（已合并） ========== -->
+  <!-- removed opportunityModal - merged into mergedBizModal -->
+
+  <!-- opportunityModal removed - merged into mergedBizModal -->
+
+  <!-- ====  <!-- ========== 上报外呼弹窗 ========== -->
+  <div class="modal-overlay modal-hidden" id="callReportModal">
+    <div class="modal-content">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EEF0F4]">
+        <h3 class="text-[14px] font-semibold text-gray-800">上报外呼</h3>
+        <button onclick="closeCallReportModal()" class="w-8 h-8 flex items-center justify-center action-btn">
+          <i class="fas fa-times text-gray-400"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4">
+        <!-- 外呼客户数 -->
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">外呼客户数 <span class="text-[#FF4D4F]">*</span></div>
+          <div class="flex items-center border border-[#E0E5EE] rounded-lg overflow-hidden focus-within:border-[#165DFF]">
+            <button class="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-[#165DFF] hover:bg-[#F5F7FA] action-btn" onclick="adjustCallCount(-1)">
+              <i class="fas fa-minus text-[12px]"></i>
+            </button>
+            <input type="number" id="callCountInput" value="0" min="0" class="flex-1 text-center text-[20px] font-bold text-[#0E6B4F] border-x border-[#E0E5EE] py-2 outline-none" oninput="validateCallCount()">
+            <button class="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-[#165DFF] hover:bg-[#F5F7FA] action-btn" onclick="adjustCallCount(1)">
+              <i class="fas fa-plus text-[12px]"></i>
+            </button>
+          </div>
+          <div class="text-[10px] text-gray-400 mt-1">请填写本次外呼的客户数量</div>
+        </div>
+        <!-- 外呼数 -->
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">外呼数 <span class="text-[#FF4D4F]">*</span></div>
+          <div class="flex items-center border border-[#E0E5EE] rounded-lg overflow-hidden focus-within:border-[#165DFF]">
+            <button class="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-[#165DFF] hover:bg-[#F5F7FA] action-btn" onclick="adjustOutboundCount(-1)">
+              <i class="fas fa-minus text-[12px]"></i>
+            </button>
+            <input type="number" id="outboundCountInput" value="0" min="0" class="flex-1 text-center text-[20px] font-bold text-[#0E6B4F] border-x border-[#E0E5EE] py-2 outline-none" oninput="validateOutboundCount()">
+            <button class="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-[#165DFF] hover:bg-[#F5F7FA] action-btn" onclick="adjustOutboundCount(1)">
+              <i class="fas fa-plus text-[12px]"></i>
+            </button>
+          </div>
+          <div class="text-[10px] text-gray-400 mt-1">请填写本次外呼的拨打数量</div>
+        </div>
+        <!-- 接通数 -->
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">接通数 <span class="text-[#FF4D4F]">*</span></div>
+          <div class="flex items-center border border-[#E0E5EE] rounded-lg overflow-hidden focus-within:border-[#165DFF]">
+            <button class="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-[#165DFF] hover:bg-[#F5F7FA] action-btn" onclick="adjustConnectCount(-1)">
+              <i class="fas fa-minus text-[12px]"></i>
+            </button>
+            <input type="number" id="connectCountInput" value="0" min="0" class="flex-1 text-center text-[20px] font-bold text-[#0E6B4F] border-x border-[#E0E5EE] py-2 outline-none" oninput="validateConnectCount()">
+            <button class="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-[#165DFF] hover:bg-[#F5F7FA] action-btn" onclick="adjustConnectCount(1)">
+              <i class="fas fa-plus text-[12px]"></i>
+            </button>
+          </div>
+          <div class="text-[10px] text-gray-400 mt-1">请填写本次外呼的接通数量</div>
+        </div>
+        <!-- 手机通话截图 -->
+        <div>
+          <div class="text-[12px] font-medium text-gray-700 mb-2">手机通话截图 <span class="text-[#FF4D4F]">*</span></div>
+          <div class="text-[10px] text-[#FF8C42] mb-2">至少上传3张图片，外呼客户数、外呼数、接通数各一张</div>
+          <div class="grid grid-cols-3 gap-2" id="callScreenshots">
+            <div class="aspect-[3/4] bg-gray-100 rounded-lg flex items-center justify-center action-btn" onclick="document.getElementById('callScreenshotInput').click()">
+              <div class="text-center">
+                <i class="fas fa-camera text-gray-300 text-[20px]"></i>
+                <div class="text-[10px] text-gray-400 mt-1">上传截图</div>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="callScreenshotInput" accept="image/*" multiple class="hidden" onchange="handleCallScreenshots(this)">
+          <div class="text-[10px] text-gray-400 mt-1">上传手机通话记录截图，支持多张</div>
+        </div>
+        <!-- 提交 -->
+        <button id="callSubmitBtn" class="w-full py-3 bg-[#0E6B4F] text-white text-[14px] font-medium rounded-lg action-btn opacity-50 cursor-not-allowed" onclick="submitCallReport()" disabled>
+          <i class="fas fa-check-circle text-[12px] mr-1"></i> 提交上报
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- businessReportModal + bRptProductModal removed - merged into mergedBizModal -->
+
+
+
+</div><!-- /phone-frame -->
+
+<script>
+  /* ========== 汇总开关 ========== */
+  var _todayData  = [3, 4, 2, 1, 5];
+  var _summaryData = [8, 10, 5, 3, 15];
+  function toggleSummary(el) {
+    el.classList.toggle('active');
+    var on = el.classList.contains('active');
+    var data = on ? _summaryData : _todayData;
+    var ids = ['actVal1','actVal2','actVal4','actVal5','actVal0'];
+    for (var i = 0; i < ids.length; i++) {
+      document.getElementById(ids[i]).textContent = data[i];
+    }
+    document.getElementById('actionTitle').textContent = on ? '活动汇总' : '今日动作';
+    document.getElementById('actionDate').textContent = on ? '06/25-06/28' : '06/25 周三';
+    document.getElementById('summaryLabel').style.color = on ? '#165DFF' : '#9B9BB0';
+  }
+
+  /* ========== 上门打卡弹窗 ========== */
+  function openCheckinModal(type) {
+    document.getElementById('checkinModal').classList.remove('modal-hidden');
+    document.body.classList.add('modal-open');
+    // 重置爽约区域
+    document.getElementById('noShowSection').style.display = 'none';
+    var picker = document.getElementById('checkinReschedulePicker');
+    if (picker) {
+      picker.style.display = 'none';
+      var dateInput = picker.querySelector('input[type="date"]');
+      var timeSelect = picker.querySelector('select');
+      if (dateInput) dateInput.value = '';
+      if (timeSelect) timeSelect.selectedIndex = 0;
+    }
+    document.querySelectorAll('.no-show-reason').forEach(function(r){
+      r.classList.remove('border-[#165DFF]', 'bg-[#F5F7FA]');
+      r.classList.add('border-[#E0E5EE]');
+      r.querySelector('.reason-dot').classList.remove('text-[#165DFF]');
+      r.querySelector('.reason-dot').classList.add('text-gray-300');
+    });
+  }
+  function closeCheckinModal() { document.getElementById('checkinModal').classList.add('modal-hidden'); document.body.classList.remove('modal-open'); }
+  function toggleDealSection(result) {
+    var dealSection = document.getElementById('dealSection');
+    var noShowSection = document.getElementById('noShowSection');
+    dealSection.style.display = (result === 'deal') ? '' : 'none';
+    noShowSection.style.display = 'none';
+    // 取消爽约capsule的active状态
+    var noShowCap = document.querySelector('#checkinModal .capsule[onclick*="toggleNoShowSection"]');
+    if (noShowCap && result !== 'noshow') noShowCap.classList.remove('active');
+  }
+  function toggleNoShowSection(el) {
+    var dealSection = document.getElementById('dealSection');
+    var noShowSection = document.getElementById('noShowSection');
+    dealSection.style.display = 'none';
+    noShowSection.style.display = '';
+    // 取消其他capsule的active
+    var parent = el.parentElement;
+    parent.querySelectorAll('.capsule').forEach(function(c){ c.classList.remove('active'); });
+    el.classList.add('active');
+  }
+  function selectNoShowReason(el) {
+    var container = document.getElementById('noShowReasons');
+    container.querySelectorAll('.no-show-reason').forEach(function(r){
+      r.classList.remove('border-[#165DFF]', 'bg-[#F5F7FA]');
+      r.classList.add('border-[#E0E5EE]');
+      r.querySelector('.reason-dot').classList.remove('text-[#165DFF]');
+      r.querySelector('.reason-dot').classList.add('text-gray-300');
+    });
+    el.classList.remove('border-[#E0E5EE]');
+    el.classList.add('border-[#165DFF]', 'bg-[#F5F7FA]');
+    el.querySelector('.reason-dot').classList.remove('text-gray-300');
+    el.querySelector('.reason-dot').classList.add('text-[#165DFF]');
+    var picker = document.getElementById('checkinReschedulePicker');
+    if (picker) picker.style.display = 'none';
+  }
+  function selectNoShowReasonReschedule(el) {
+    selectNoShowReason(el);
+    var picker = document.getElementById('checkinReschedulePicker');
+    if (picker) picker.style.display = '';
+  }
+  function previewCheckinPhoto(input) {
+    if (input.files && input.files[0]) {
+      var container = input.previousElementSibling;
+      container.innerHTML = '<img src="' + URL.createObjectURL(input.files[0]) + '" class="w-full h-full object-cover rounded-lg">';
+      container.className = 'w-20 h-20 rounded-lg overflow-hidden';
+    }
+  }
+  function submitCheckin() {
+    var photoInput = document.getElementById('checkinPhotoInput');
+    if (!photoInput.files || photoInput.files.length === 0) {
+      showToast('请先拍摄现场照片'); return;
+    }
+    var statusEl = document.querySelector('#checkinModal .status-ongoing');
+    if (!statusEl || statusEl.textContent.trim() !== '已定位') {
+      showToast('GPS定位无效，请重试'); return;
+    }
+    closeCheckinModal();
+    showToast('上门打卡成功');
+  }
+
+  /* ========== 合并弹窗（商机采集+上门预约+业务上报） ========== */
+  var _mergedPhotos = [false, false];
+
+  function openMergedBizModal(title, name, phone) {
+    if (title) document.getElementById('mergedBizTitle').textContent = title;
+    if (name) document.getElementById('mBizCustName').value = name;
+    if (phone) document.getElementById('mBizCustPhone').value = phone;
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    var h = String(now.getHours()).padStart(2, '0');
+    var min = String(now.getMinutes()).padStart(2, '0');
+    var el = document.getElementById('mBizAcceptTime');
+    if (el) el.textContent = y + '/' + m + '/' + d + ' ' + h + ':' + min;
+    updateMergedPreview();
+    document.getElementById('mergedBizModal').classList.remove('modal-hidden');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeMergedBizModal() {
+    document.getElementById('mergedBizModal').classList.add('modal-hidden');
+    document.body.classList.remove('modal-open');
+  }
+
+  function selectMergedCapsule(el, groupId) {
+    var group = document.getElementById(groupId);
+    group.querySelectorAll('.capsule').forEach(function(c) { c.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  function toggleMergedPush(el) {
+    el.classList.toggle('active');
+    var preview = document.getElementById('mBizPushPreview');
+    if (el.classList.contains('active')) {
+      if (preview) preview.style.display = '';
+    } else {
+      if (preview) preview.style.display = 'none';
+    }
+  }
+
+  function updateMergedPreview() {
+    var name = document.getElementById('mBizCustName').value.trim() || '—';
+    var phone = document.getElementById('mBizCustPhone').value.trim() || '—';
+    var product = document.getElementById('mBizProductName').value || '—';
+    var store = document.getElementById('mBizStore').value;
+    var remark = document.getElementById('mBizRemark').value.trim() || '—';
+    document.getElementById('mBizPvName').textContent = name;
+    document.getElementById('mBizPvPhone').textContent = phone;
+    document.getElementById('mBizPvProduct').textContent = product;
+    document.getElementById('mBizPvStore').textContent = store;
+    var pvRemark = document.getElementById('mBizPvRemark');
+    if (pvRemark) pvRemark.textContent = remark;
+  }
+
+  function uploadMergedPhoto(slot) {
+    if (_mergedPhotos[slot - 1]) return;
+    _mergedPhotos[slot - 1] = true;
+    var el = document.getElementById('mBizPhoto' + slot);
+    var colors = ['#165DFF', '#00B42A'];
+    var icons = ['fa-file-contract', 'fa-receipt'];
+    var idx = slot - 1;
+    el.innerHTML = '<div style="width:100%;height:100%;background:' + colors[idx] + '15;display:flex;flex-direction:column;align-items:center;justify-content:center;"><i class="fas ' + icons[idx] + '" style="color:' + colors[idx] + ';font-size:16px;"></i><span class="text-[9px] mt-0.5" style="color:' + colors[idx] + ';">已上传</span></div><div style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#F53F3F;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="event.stopPropagation();removeMergedPhoto(' + slot + ')"><i class="fas fa-times" style="color:#fff;font-size:8px;"></i></div>';
+    el.style.position = 'relative';
+    showToast('附件' + slot + '已上传');
+  }
+
+  function removeMergedPhoto(slot) {
+    _mergedPhotos[slot - 1] = false;
+    var el = document.getElementById('mBizPhoto' + slot);
+    el.innerHTML = '<i class="fas fa-camera text-[#C1C9D5] text-[14px]"></i><span class="text-[9px] text-[#C1C9D5] mt-0.5">拍照</span>';
+    el.style.position = '';
+  }
+
+  function saveMergedDraft() {
+    var name = document.getElementById('mBizCustName').value.trim();
+    var phone = document.getElementById('mBizCustPhone').value.trim();
+    if (!name && !phone) { showToast('请先填写表单内容'); return; }
+    var draftName = name || phone || '未命名';
+    showToast('已保存为草稿：' + draftName);
+    closeMergedBizModal();
+  }
+
+  function submitMergedBiz() {
+    var name = document.getElementById('mBizCustName').value.trim();
+    var phone = document.getElementById('mBizCustPhone').value.trim();
+    if (!name) { showToast('请输入客户姓名'); return; }
+    if (!phone) { showToast('请输入手机号码'); return; }
+    var toggle = document.getElementById('mBizPushToggle');
+    var pushOn = toggle.classList.contains('active');
+    if (pushOn) {
+      showToast('已保存并推送到群');
+    } else {
+      showToast('已保存');
+    }
+    closeMergedBizModal();
+  }
+
+  /* ========== 调整跟进时间弹窗 ========== */
+  function openFollowTimeModal() {
+    document.getElementById('followTimeModal').classList.remove('modal-hidden');
+    document.body.classList.add('modal-open');
+  }
+  function closeFollowTimeModal() {
+    document.getElementById('followTimeModal').classList.add('modal-hidden');
+    document.body.classList.remove('modal-open');
+  }
+  function submitFollowTime() {
+    closeFollowTimeModal();
+    showToast('跟进时间已调整');
+  }
+
+  /* ========== 办理详情侧边弹窗 ========== */
+  function openDealDetailModal(id) {
+    document.getElementById('dealDetailModal').classList.remove('modal-hidden');
+    document.body.classList.add('modal-open');
+  }
+  function closeDealDetailModal() {
+    document.getElementById('dealDetailModal').classList.add('modal-hidden');
+    document.body.classList.remove('modal-open');
+  }
+
+  /* ========== 协同装维弹窗 ========== */
+  function openInstallModal() {
+    window.open('协同装维.html', '_self');
+  }
+
+  /* 业务上报弹窗已合并到 mergedBizModal */
+
+  /* ========== 上报外呼弹窗 ========== */
+  function openCallReportModal() {
+    document.getElementById('callReportModal').classList.remove('modal-hidden');
+    document.body.classList.add('modal-open');
+    document.getElementById('callCountInput').value = 0;
+    document.getElementById('outboundCountInput').value = 0;
+    document.getElementById('connectCountInput').value = 0;
+    // 清除已上传的截图预览
+    var container = document.getElementById('callScreenshots');
+    var previews = container.querySelectorAll('.screenshot-preview');
+    previews.forEach(function(p){ p.remove(); });
+    validateCallReport();
+  }
+  function closeCallReportModal() {
+    document.getElementById('callReportModal').classList.add('modal-hidden');
+    document.body.classList.remove('modal-open');
+  }
+  function adjustOutboundCount(delta) {
+    var input = document.getElementById('outboundCountInput');
+    var val = parseInt(input.value) || 0;
+    val = Math.max(0, val + delta);
+    input.value = val;
+    validateCallReport();
+  }
+  function validateOutboundCount() {
+    var input = document.getElementById('outboundCountInput');
+    var val = parseInt(input.value);
+    if (isNaN(val) || val < 0) input.value = 0;
+    if (val > 999) input.value = 999;
+    validateCallReport();
+  }
+  function adjustConnectCount(delta) {
+    var input = document.getElementById('connectCountInput');
+    var val = parseInt(input.value) || 0;
+    val = Math.max(0, val + delta);
+    input.value = val;
+    validateCallReport();
+  }
+  function validateConnectCount() {
+    var input = document.getElementById('connectCountInput');
+    var val = parseInt(input.value);
+    if (isNaN(val) || val < 0) input.value = 0;
+    if (val > 999) input.value = 999;
+    validateCallReport();
+  }
+  function adjustCallCount(delta) {
+    var input = document.getElementById('callCountInput');
+    var val = parseInt(input.value) || 0;
+    val = Math.max(0, val + delta);
+    input.value = val;
+    validateCallReport();
+  }
+  function validateCallCount() {
+    var input = document.getElementById('callCountInput');
+    var val = parseInt(input.value);
+    if (isNaN(val) || val < 0) input.value = 0;
+    if (val > 999) input.value = 999;
+    validateCallReport();
+  }
+  function handleCallScreenshots(input) {
+    var container = document.getElementById('callScreenshots');
+    var files = input.files;
+    for (var i = 0; i < files.length; i++) {
+      (function(file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var div = document.createElement('div');
+          div.className = 'screenshot-preview aspect-[3/4] rounded-lg overflow-hidden relative';
+          div.innerHTML = '<img src="' + e.target.result + '" class="w-full h-full object-cover">' +
+            '<button onclick="removeScreenshot(this)" class="absolute top-1 right-1 w-5 h-5 bg-black/50 rounded-full flex items-center justify-center">' +
+            '<i class="fas fa-times text-white text-[8px]"></i></button>';
+          container.insertBefore(div, container.lastElementChild);
+          validateCallReport();
+        };
+        reader.readAsDataURL(file);
+      })(files[i]);
+    }
+    // 最多6张
+    if (container.querySelectorAll('.screenshot-preview').length >= 6) {
+      container.lastElementChild.style.display = 'none';
+    }
+  }
+  function removeScreenshot(btn) {
+    var container = document.getElementById('callScreenshots');
+    btn.parentElement.remove();
+    container.lastElementChild.style.display = '';
+    validateCallReport();
+  }
+  function validateCallReport() {
+    var count = parseInt(document.getElementById('callCountInput').value) || 0;
+    var outbound = parseInt(document.getElementById('outboundCountInput').value) || 0;
+    var connect = parseInt(document.getElementById('connectCountInput').value) || 0;
+    var hasScreenshots = document.querySelectorAll('#callScreenshots .screenshot-preview').length > 0;
+    var btn = document.getElementById('callSubmitBtn');
+    if (count > 0 && outbound > 0 && connect > 0 && hasScreenshots) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+    } else {
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+  }
+  function submitCallReport() {
+    var count = document.getElementById('callCountInput').value;
+    closeCallReportModal();
+    showToast('外呼上报成功：' + count + '个客户');
+  }
+
+  /* ========== 通用toast ========== */
+  function showToast(msg, duration) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, duration || 2000);
+  }
+
+  /* ========== ds-toggle ========== */
+  function toggleDsToggle(el) { el.classList.toggle('active'); }
+
+  /* ========== 胶囊选择通用 ========== */
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.capsule')) {
+      var cap = e.target.closest('.capsule');
+      var parent = cap.parentElement;
+      parent.querySelectorAll('.capsule').forEach(function(c){ c.classList.remove('active'); });
+      cap.classList.add('active');
+    }
+  });
+
+  /* ========== 点击遮罩关闭弹窗 ========== */
+  document.querySelectorAll('.modal-overlay').forEach(function(m) {
+    m.addEventListener('click', function(e) {
+      if (e.target === m) { m.classList.add('modal-hidden'); document.body.classList.remove('modal-open'); }
+    });
+  });
+
+  /* ========== 高级筛选面板 ========== */
+  function toggleMemberFilter() {
+    var panel = document.getElementById('memberFilterPanel');
+    panel.classList.toggle('hidden');
+  }
+  function filterMemberStatus(el, status) {
+    el.parentElement.querySelectorAll('.group-chip').forEach(function(s){ s.classList.remove('active'); });
+    el.classList.add('active');
+    applyMemberFilters();
+  }
+  function sortMemberList(el, sort) {
+    el.parentElement.querySelectorAll('.group-chip').forEach(function(s){ s.classList.remove('active'); });
+    el.classList.add('active');
+  }
+  function filterMemberTag(el, tag) {
+    el.classList.toggle('active');
+  }
+  function filterMemberOrderStatus(el, status) {
+    el.parentElement.querySelectorAll('.group-chip').forEach(function(s){ s.classList.remove('active'); });
+    el.classList.add('active');
+    applyMemberFilters();
+  }
+  function applyMemberFilters() {
+    var cards = document.querySelectorAll('#memberCustomerList .member-customer-card');
+    // 获取"状态"筛选值
+    var activeStatus = document.querySelector('#memberFilterPanel .flex.gap-1\\.5.flex-wrap .group-chip.active');
+    var statusVal = activeStatus ? activeStatus.getAttribute('onclick').match(/'([^']+)'\)/) : null;
+    statusVal = statusVal ? statusVal[1] : 'all';
+    // 获取"客户工单状态"筛选值
+    var activeOrderStatus = document.querySelector('[onclick*="filterMemberOrderStatus"].active');
+    var orderStatusVal = activeOrderStatus ? activeOrderStatus.getAttribute('onclick').match(/filterMemberOrderStatus\(this,'([^']+)'\)/) : null;
+    orderStatusVal = orderStatusVal ? orderStatusVal[1] : 'all';
+    // 未选中任何客户工单状态（没有active），默认显示全部
+    if (!activeOrderStatus) orderStatusVal = 'all';
+
+    var visibleCount = 0;
+    cards.forEach(function(card) {
+      var orderStatus = card.dataset.orderStatus || '';
+      var show = true;
+      if (orderStatusVal !== 'all' && orderStatus !== orderStatusVal) show = false;
+      card.style.display = show ? '' : 'none';
+      if (show) visibleCount++;
+    });
+    // 更新条数
+    var countEl = document.querySelector('.px-4.mb-4 .text-\\[10px\\].text-gray-400.ml-auto');
+    if (countEl) countEl.textContent = visibleCount + '条';
+  }
+</script>
+<!-- 功能说明联动桥接 -->
+<script>
+(function(){
+  function notify(type,data){try{parent.postMessage(Object.assign({type:type,page:location.href},data),'*')}catch(e){}}
+  var mo=new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.type!=='attributes'||m.attributeName!=='class')return;
+      var el=m.target,id=el.id;
+      if(!id)return;
+      if((el.classList.contains('modal-overlay')||el.classList.contains('side-panel-overlay'))&&!el.classList.contains('modal-hidden'))notify('modal',{id:id});
+      if(el.classList.contains('detail-overlay')&&el.classList.contains('show'))notify('modal',{id:id});
+    });
+  });
+  document.querySelectorAll('.modal-overlay,.side-panel-overlay,.detail-overlay').forEach(function(el){mo.observe(el,{attributes:true,attributeFilter:['class']});});
+})();
+</script>
+</body>
+</html>

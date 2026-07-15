@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>活动管理员-活动列表</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+    .phone-frame { max-width:390px; margin:0 auto; position:relative; }
+    .gradient-header { background:linear-gradient(175deg,#091B3A 0%,#0E326A 35%,#165DFF 100%); }
+    .glass-card { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+    .glass-card-sm { background:rgba(255,255,255,0.06); border-radius:8px; }
+    .status-preparing { background:#FFF3E0; color:#E65100; }
+    .status-ongoing { background:#E8F5E9; color:#2E7D32; }
+    .status-ended { background:#E3F2FD; color:#1565C0; }
+    .status-archived { background:#F3E5F5; color:#6A1B9A; }
+    .status-draft { background:#F5F0FF; color:#7B61FF; }
+    .review-tag { padding:1px 6px; border-radius:8px; font-size:12px; font-weight:500; }
+    .review-done { background:#E8F5E9; color:#2E7D32; }
+    .review-pending { background:#FFF3E0; color:#E65100; }
+    .review-notstart { background:#F5F7FA; color:#C1C9D5; }
+    .fab-btn { position:absolute; bottom:20px; right:20px; width:48px; height:48px; background:linear-gradient(135deg,#165DFF,#0E42D2); border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(22,93,255,0.4); z-index:35; cursor:pointer; transition:transform 0.15s; }
+    .fab-btn:active { transform:scale(0.9); }
+  </style>
+</head>
+<body class="bg-white">
+<div class="phone-frame">
+
+  <!-- 活动列表 -->
+  <div class="content-scroll" id="mainScroll" style="height:100vh;overflow-y:auto;">
+    <header class="gradient-header text-white px-4 pt-10 pb-4 sticky top-0 z-20">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-1.5 h-5 bg-white/90 rounded-sm"></div>
+          <span class="text-[17px] font-bold tracking-wide">张三</span>
+        </div>
+        <button class="text-[11px] text-white/80 bg-white/15 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          切换角色 <i class="fas fa-chevron-right text-[10px]"></i>
+        </button>
+      </div>
+      <div class="glass-card px-3 py-2.5 flex items-center gap-2.5">
+        <div class="w-7 h-7 bg-white/15 rounded-full flex items-center justify-center">
+          <i class="fas fa-location-dot text-[11px] text-white/70"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <span class="text-[11px] text-white/45">正在查看</span>
+          <span class="text-[13px] text-white font-medium ml-1">长沙芙蓉区 · 3个活动</span>
+        </div>
+        <i class="fas fa-chevron-right text-[10px] text-white/35"></i>
+      </div>
+      <!-- 今日复盘概览 -->
+      <div class="glass-card px-3 py-2 mt-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] text-white/70 font-medium"><i class="fas fa-clipboard-check text-[11px] mr-1 text-white/40"></i>今日复盘任务</span>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#52C41A]"></span>
+              <span class="text-[11px] text-[#52C41A] font-semibold">1</span>
+              <span class="text-[10px] text-white/45">已完成</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FAAD14]"></span>
+              <span class="text-[11px] text-[#FAAD14] font-semibold">1</span>
+              <span class="text-[10px] text-white/45">待复盘</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-white/25"></span>
+              <span class="text-[11px] text-white/40 font-semibold">1</span>
+              <span class="text-[10px] text-white/45">未开始</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 状态筛选 标签 -->
+    <div class="flex px-4 pt-2 pb-3 border-b border-[#F0F2F5] bg-white">
+      <div class="flex-1 py-2 text-[10px] cursor-pointer border-b-2 border-[#165DFF] text-[#165DFF] font-semibold text-center" onclick="filterStatus('all',this)">全部 4</div>
+      <div class="flex-1 py-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-400 text-center" onclick="filterStatus('ongoing',this)">进行中 1</div>
+      <div class="flex-1 py-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-400 text-center" onclick="filterStatus('preparing',this)">准备中 1</div>
+      <div class="flex-1 py-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-400 text-center" onclick="filterStatus('ended',this)">已结束 1</div>
+      <div class="flex-1 py-2 text-[10px] cursor-pointer border-b-2 border-transparent text-gray-400 text-center" onclick="filterStatus('draft',this)">草稿 1</div>
+    </div>
+
+    <!-- 活动卡片1: 进行中 -->
+    <div class="mx-4 mt-3 mb-3 bg-white rounded-xl overflow-hidden" data-status="ongoing">
+      <div class="action-btn" onclick="goWorkbench('act1')">
+        <div class="flex items-center justify-between px-3 py-2.5 border-b border-[#F5F7FA]">
+          <div class="flex items-center gap-2">
+            <span class="status-tag status-ongoing">进行中</span>
+            <span class="text-[13px] font-semibold text-gray-800">长沙芙蓉区·无智三改专项</span>
+          </div>
+          <span class="text-[10px] text-gray-400">第1天</span>
+        </div>
+        <div class="px-3 py-2.5">
+          <div class="flex items-center gap-3 text-[10px] text-gray-500 mb-2">
+            <span><i class="fas fa-calendar text-[12px] mr-0.5"></i>06/25-06/28</span>
+            <span><i class="fas fa-map-marker-alt text-[12px] mr-0.5"></i>芙蓉中路营业厅</span>
+            <span><i class="fas fa-users text-[12px] mr-0.5"></i>6人/2组</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex-1">
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-gray-400">新装订单目标</span><span class="text-[#FF8C42] font-bold">19/30</span></div>
+              <div class="h-1.5 bg-gray-100 rounded-full"><div class="h-full bg-[#FF8C42] rounded-full" style="width:63%"></div></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-gray-400">存量订单目标</span><span class="text-[#00B42A] font-bold">14/30</span></div>
+              <div class="h-1.5 bg-gray-100 rounded-full"><div class="h-full bg-[#00B42A] rounded-full" style="width:47%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 复盘快捷操作区 -->
+      <div class="px-3 pb-3 border-t border-[#F5F7FA] pt-2.5">
+        <div class="flex gap-2 mb-2">
+          <div class="flex-1 bg-[#E8F5E9] rounded-lg p-2.5 text-center action-btn" onclick="event.stopPropagation();goWorkbench('act1',2)">
+            <div class="review-tag review-done mx-auto mb-1" style="display:inline-block;">早集合</div>
+            <div class="text-[10px] text-gray-500">08:30 已完成</div>
+          </div>
+          <div class="flex-1 bg-[#FFF3E0] rounded-lg p-2.5 text-center" onclick="event.stopPropagation()">
+            <div class="review-tag review-pending mx-auto mb-1" style="display:inline-block;">午复盘</div>
+            <div class="text-[10px] text-gray-500">13:00 待复盘</div>
+          </div>
+          <div class="flex-1 bg-[#F5F7FA] rounded-lg p-2.5 text-center">
+            <div class="review-tag review-notstart mx-auto mb-1" style="display:inline-block;">晚复盘</div>
+            <div class="text-[10px] text-gray-400">18:00 未开始</div>
+          </div>
+        </div>
+        <button class="w-full py-2 bg-[#165DFF] text-white text-[12px] font-medium rounded-lg action-btn flex items-center justify-center gap-1" onclick="event.stopPropagation();goWorkbench('act1')">
+          <i class="fas fa-desktop text-[12px]"></i> 活动工作台
+        </button>
+      </div>
+    </div>
+
+    <!-- 活动卡片2: 准备中 -->
+    <div class="mx-4 mt-3 mb-3 bg-white rounded-xl overflow-hidden" data-status="preparing">
+      <div class="action-btn px-3 py-2.5" onclick="goWorkbench('act2')">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="status-tag status-preparing">准备中</span>
+            <span class="text-[13px] font-semibold text-gray-800">芙蓉区·5G升级专场</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-[10px] text-gray-500">
+          <span><i class="fas fa-calendar text-[12px] mr-0.5"></i>07/01-07/04</span>
+          <span><i class="fas fa-map-marker-alt text-[12px] mr-0.5"></i>万家丽路营业厅</span>
+          <span><i class="fas fa-users text-[12px] mr-0.5"></i>6人/2组</span>
+        </div>
+        <div class="text-[10px] text-gray-400 mt-1.5">配置完成度 80%</div>
+      </div>
+      <div class="px-3 pb-3 border-t border-[#F5F7FA] pt-2.5" onclick="event.stopPropagation()">
+        <div class="flex gap-2">
+          <button class="py-2 px-4 bg-[#FFF0F0] text-[#F53F3F] text-[12px] font-medium rounded-lg action-btn flex items-center justify-center gap-1" onclick="event.stopPropagation();confirmDelete('act2')">
+            <i class="fas fa-trash-alt text-[12px]"></i> 删除
+          </button>
+          <button class="flex-1 py-2 bg-[#165DFF] text-white text-[12px] font-medium rounded-lg action-btn flex items-center justify-center gap-1" onclick="event.stopPropagation();window.open('1-2_活动管理员_创建活动.html','_blank')">
+            <i class="fas fa-pen text-[12px]"></i> 继续配置
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 活动卡片3: 已结束 -->
+    <div class="mx-4 mt-3 mb-6 bg-white rounded-xl overflow-hidden" data-status="ended">
+      <div class="action-btn" onclick="goWorkbench('act3')">
+        <div class="flex items-center justify-between px-3 py-2.5 border-b border-[#F5F7FA]">
+          <div class="flex items-center gap-2">
+            <span class="status-tag status-ended">已结束</span>
+            <span class="text-[13px] font-semibold text-gray-800">芙蓉区·宽带提速活动</span>
+          </div>
+        </div>
+        <div class="px-3 py-2.5">
+          <div class="flex items-center gap-3 text-[10px] text-gray-500 mb-2">
+            <span><i class="fas fa-calendar text-[12px] mr-0.5"></i>06/10-06/13</span>
+            <span><i class="fas fa-map-marker-alt text-[12px] mr-0.5"></i>远大路营业厅</span>
+            <span><i class="fas fa-users text-[12px] mr-0.5"></i>6人/2组</span>
+          </div>
+          <div class="bg-gradient-to-r from-[#091B3A] to-[#0E326A] rounded-lg p-3 mb-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] text-white/60">执行过程总评分</span>
+              <span class="text-[22px] font-bold text-white leading-none">85<span class="text-[12px] text-white/50 font-normal">/100</span></span>
+            </div>
+            <div class="h-1.5 bg-white/10 rounded-full">
+              <div class="h-full bg-gradient-to-r from-[#00B42A] to-[#23C343] rounded-full" style="width:85%"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-1 mt-2">
+              <div class="text-center">
+                <div class="text-[10px] text-white/40">前对接</div>
+                <div class="text-[12px] text-white font-semibold">20<span class="text-[9px] text-white/30">/20</span></div>
+              </div>
+              <div class="text-center">
+                <div class="text-[10px] text-white/40">前准备</div>
+                <div class="text-[12px] text-white font-semibold">18<span class="text-[9px] text-white/30">/20</span></div>
+              </div>
+              <div class="text-center">
+                <div class="text-[10px] text-white/40">中执行</div>
+                <div class="text-[12px] text-white font-semibold">25<span class="text-[9px] text-white/30">/30</span></div>
+              </div>
+              <div class="text-center">
+                <div class="text-[10px] text-white/40">后复盘</div>
+                <div class="text-[12px] text-white font-semibold">22<span class="text-[9px] text-white/30">/30</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex-1">
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-gray-400">新装订单目标</span><span class="text-[#FF8C42] font-bold">28/25</span></div>
+              <div class="h-1.5 bg-gray-100 rounded-full"><div class="h-full bg-[#FF8C42] rounded-full" style="width:100%"></div></div>
+            </div>
+            <div class="flex-1">
+              <div class="flex justify-between text-[10px] mb-1"><span class="text-gray-400">存量订单目标</span><span class="text-[#00B42A] font-bold">22/20</span></div>
+              <div class="h-1.5 bg-gray-100 rounded-full"><div class="h-full bg-[#00B42A] rounded-full" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-3 pb-3 border-t border-[#F5F7FA] pt-2.5">
+        <div class="flex gap-2 mb-2">
+          <div class="flex-1 bg-[#E8F5E9] rounded-lg p-2 text-center">
+            <div class="review-tag review-done mx-auto mb-0.5" style="display:inline-block;">早</div>
+            <div class="text-[10px] text-gray-500">4/4天</div>
+          </div>
+          <div class="flex-1 bg-[#E8F5E9] rounded-lg p-2 text-center">
+            <div class="review-tag review-done mx-auto mb-0.5" style="display:inline-block;">午</div>
+            <div class="text-[10px] text-gray-500">4/4天</div>
+          </div>
+          <div class="flex-1 bg-[#E8F5E9] rounded-lg p-2 text-center">
+            <div class="review-tag review-done mx-auto mb-0.5" style="display:inline-block;">晚</div>
+            <div class="text-[10px] text-gray-500">4/4天</div>
+          </div>
+        </div>
+        <button class="w-full py-2 bg-[#E8F0FF] rounded-lg text-[12px] text-[#165DFF] font-medium action-btn flex items-center justify-center gap-1" onclick="event.stopPropagation();goWorkbench('act3')">
+          <i class="fas fa-file-alt text-[12px]"></i> 查看完整复盘报告
+        </button>
+      </div>
+    </div>
+
+    <!-- 活动卡片4: 草稿 -->
+    <div class="mx-4 mt-3 mb-6 bg-white rounded-xl overflow-hidden" data-status="draft">
+      <div class="action-btn px-3 py-2.5" onclick="goWorkbench('act4')">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="status-tag status-draft">草稿</span>
+            <span class="text-[13px] font-semibold text-gray-800">芙蓉区·智能家居推广</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-[10px] text-gray-500">
+          <span><i class="fas fa-calendar text-[12px] mr-0.5"></i>07/10-07/13</span>
+          <span><i class="fas fa-map-marker-alt text-[12px] mr-0.5"></i>人民东路营业厅</span>
+          <span><i class="fas fa-users text-[12px] mr-0.5"></i>未配置</span>
+        </div>
+        <div class="text-[10px] text-gray-400 mt-1.5">配置完成度 40%</div>
+      </div>
+      <div class="px-3 pb-3 border-t border-[#F5F7FA] pt-2.5" onclick="event.stopPropagation()">
+        <div class="flex gap-2">
+          <button class="py-2 px-4 bg-[#FFF0F0] text-[#F53F3F] text-[12px] font-medium rounded-lg action-btn flex items-center justify-center gap-1" onclick="event.stopPropagation();confirmDelete('act4')">
+            <i class="fas fa-trash-alt text-[12px]"></i> 删除
+          </button>
+          <button class="flex-1 py-2 bg-[#165DFF] text-white text-[12px] font-medium rounded-lg action-btn flex items-center justify-center gap-1" onclick="event.stopPropagation();window.open('1-2_活动管理员_创建活动.html','_blank')">
+            <i class="fas fa-pen text-[12px]"></i> 继续配置
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认弹窗 -->
+  <div class="modal-overlay modal-hidden" id="deleteConfirmModal">
+    <div class="modal-content" style="width:100%;">
+      <div class="p-5 text-center">
+        <div class="w-12 h-12 bg-[#FFF0F0] rounded-full flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-exclamation-triangle text-[#F53F3F] text-[20px]"></i>
+        </div>
+        <div class="text-[14px] font-semibold text-gray-800 mb-1">确认删除？</div>
+        <div class="text-[12px] text-gray-500">删除后不可恢复，确认是否删除</div>
+      </div>
+      <div class="flex border-t border-[#F0F2F5]">
+        <button class="flex-1 py-3 text-[13px] text-gray-500 action-btn" onclick="closeDeleteConfirm()">取消</button>
+        <button class="flex-1 py-3 text-[13px] text-[#F53F3F] font-medium action-btn border-l border-[#F0F2F5]" onclick="deleteActivity()">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- FAB 创建活动 -->
+  <div class="fab-btn" onclick="window.open('1-2_活动管理员_创建活动.html','_blank')">
+    <i class="fas fa-plus text-white text-xl"></i>
+  </div>
+
+</div>
+
+<script>
+  /* ====== 跳转到活动工作台 ====== */
+  function goWorkbench(actId, targetTab) {
+    var url = '1-3_活动管理员_活动工作台.html?act=' + actId;
+    if (targetTab) url += '&tab=' + targetTab;
+    location.href = url;
+  }
+
+  /* ====== 状态筛选 ====== */
+  function filterStatus(status, el) {
+    // 切换选中态
+    el.parentElement.querySelectorAll('div').forEach(function(d) {
+      d.classList.remove('border-[#165DFF]', 'text-[#165DFF]', 'font-semibold');
+      d.classList.add('border-transparent', 'text-gray-400');
+      d.style.borderBottomColor = 'transparent';
+    });
+    el.classList.add('font-semibold');
+    el.classList.remove('text-gray-400');
+    el.style.borderBottomColor = '#165DFF';
+    el.style.color = '#165DFF';
+    // 筛选卡片
+    document.querySelectorAll('[data-status]').forEach(function(card) {
+      if (status === 'all') { card.style.display = ''; return; }
+      card.style.display = card.dataset.status === status ? '' : 'none';
+    });
+  }
+
+  /* ====== 删除确认 ====== */
+  function confirmDelete(actId) {
+    document.getElementById('deleteConfirmModal').classList.remove('modal-hidden');
+    document.body.classList.add('modal-open');
+  }
+  function closeDeleteConfirm() {
+    document.getElementById('deleteConfirmModal').classList.add('modal-hidden');
+    document.body.classList.remove('modal-open');
+  }
+  function deleteActivity() {
+    closeDeleteConfirm();
+    showToast('活动已删除');
+  }
+
+
+
+  /* ====== Toast 提示 ====== */
+  var _toastTimer;
+  function showToast(msg) {
+    var old = document.getElementById('_toast');
+    if (old) old.remove();
+    clearTimeout(_toastTimer);
+    var t = document.createElement('div');
+    t.id = '_toast';
+    t.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.75);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:9999;pointer-events:none;';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    _toastTimer = setTimeout(function() { t.remove(); }, 2000);
+  }
+
+  /* ====== 功能说明联动桥接 ====== */
+  (function(){
+    function notify(type,data){try{parent.postMessage(Object.assign({type:type,page:location.href},data),'*')}catch(e){}}
+    // 页面加载时通知当前视图
+    window.addEventListener('load',function(){ notify('view',{id:'view-activity'}); });
+  })();
+</script>
+</body>
+</html>
